@@ -70,14 +70,33 @@ export const WORK_GROUPS: readonly { id: WorkGroup; label: string }[] = [
   { id: "earlier", label: "Earlier work" },
 ];
 
-/** /work index: everything that is not Labs-only or archived, grouped, stable order. */
+/** The lens whose line-up orders each /work group; earlier work keeps source order. */
+const WORK_GROUP_LENS: Partial<Record<WorkGroup, Lens>> = { products: "product", tools: "design", ai: "ai" };
+
+/**
+ * /work index: everything that is not Labs-only or archived, grouped. Within a
+ * group the strongest work leads: featured, then supporting, for the group's
+ * lens, then everything else in source order.
+ */
 export function getWorkIndex(source: readonly Project[] = projects): { group: WorkGroup; label: string; projects: Project[] }[] {
   const eligible = source.filter((p) => p.home === "home" || p.home === "work");
-  return WORK_GROUPS.map(({ id, label }) => ({
-    group: id,
-    label,
-    projects: eligible.filter((p) => p.group === id),
-  })).filter((g) => g.projects.length > 0);
+  const tierWeight: Record<Tier, number> = { featured: 0, supporting: 1, work: 2 };
+  return WORK_GROUPS.map(({ id, label }) => {
+    const lens = WORK_GROUP_LENS[id];
+    const inGroup = eligible.filter((p) => p.group === id);
+    const ordered = lens
+      ? inGroup
+          .map((p, i) => ({ p, i }))
+          .sort(
+            (a, b) =>
+              tierWeight[tierFor(a.p, lens)] - tierWeight[tierFor(b.p, lens)] ||
+              rankFor(a.p, lens) - rankFor(b.p, lens) ||
+              a.i - b.i,
+          )
+          .map(({ p }) => p)
+      : inGroup;
+    return { group: id, label, projects: ordered };
+  }).filter((g) => g.projects.length > 0);
 }
 
 /** Projects that belong to labs.sammii.dev, superseded ones last. */

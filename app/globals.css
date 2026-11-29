@@ -758,6 +758,18 @@ body {
 @media (max-width: 640px) { .labs { padding: 0.5rem 1.25rem 2.5rem; } }
 .labs-heading { font-weight: 500; font-size: 0.6875rem; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.45; margin: 0 0 1.25rem; }
 .labs-line { margin: 0; font-weight: 600; font-size: clamp(1.4rem, 2.6vw, 2.1rem); line-height: 1.15; letter-spacing: -0.015em; max-width: 24ch; text-wrap: balance; }
+.labs-previews { list-style: none; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 900px) { .labs-previews { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .labs-previews { gap: 1rem 0.75rem; } .labs-preview-line { font-size: 0.75rem; } }
+.labs-preview { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
+.labs-preview-frame { display: block; aspect-ratio: 2 / 1; overflow: hidden; border-radius: 6px; border: 1px solid color-mix(in oklab, currentColor 12%, transparent); background: color-mix(in oklab, currentColor 6%, transparent); margin-bottom: 0.4rem; }
+.labs-preview-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; transform: scale(1.001); transition: transform 600ms cubic-bezier(.2,.7,.2,1); }
+.labs-preview:hover .labs-preview-frame img { transform: scale(1.035); }
+.labs-preview-title { font-weight: 600; font-size: 0.95rem; }
+.labs-preview-line { font-family: var(--font-inter), system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.45; color: color-mix(in oklab, currentColor 62%, transparent); text-wrap: pretty; }
+.labs-preview:hover .labs-preview-title { text-decoration: underline; text-underline-offset: 0.3em; }
+.labs-preview:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) { .labs-preview-frame img, .labs-preview:hover .labs-preview-frame img { transition: none; transform: none; } }
 .labs-boundary { height: 5rem; margin: 0.5rem 0 0; touch-action: pan-y; cursor: crosshair; }
 .labs-boundary svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .labs-boundary path { fill: none; stroke: currentColor; stroke-width: 1; vector-effect: non-scaling-stroke; opacity: 0.6; }
