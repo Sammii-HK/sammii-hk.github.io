@@ -1,7 +1,22 @@
 ---
-title: "iPrep"
-description: "A learning playground for engineers that teaches before it tests, runs real JavaScript and TypeScript in the browser, keeps private work in sync, and still has a home for spoken interview practice"
-techStack: "Next.js, React, TypeScript, Web Workers, TypeScript compiler API, Prisma, PostgreSQL, Cloudflare R2, Sign in with Apple, Llama 3.3 70B, Whisper"
+title: iPrep
+description: 'A learning playground for engineers that teaches before it tests, runs real JavaScript and TypeScript in the browser, keeps private work in sync, and still has a home for spoken interview practice'
+techStack: 'Next.js, React, TypeScript, Web Workers, TypeScript compiler API, Prisma, PostgreSQL, Cloudflare R2, Sign in with Apple, Llama 3.3 70B, Whisper'
+role: 'Solo: design and engineering'
+status: Live at iprep-five.vercel.app
+facts:
+  - label: Review spacing after independent work
+    value: '1, 3, 7, then 14 days'
+  - label: Code run limit
+    value: Worker stopped after 1.8 seconds
+brief:
+  problem: 'iPrep began as a spoken interview coach, but saying an idea well is the last step. Before it come understanding the idea, trying it and getting it wrong. My first playground leaned on hints, which helped finish one puzzle without teaching why the answer was right.'
+  decisions:
+    - 'Every lesson follows one sequence: a goal, a worked example on different data, a small action of your own, feedback that explains the cause, then unfamiliar practice.'
+    - 'Each completion records hints, misses and scaffolds, so independent work is spaced out over days while supported work comes back in four hours.'
+    - 'Your code runs in a sandboxed iframe and worker with a strict content security policy and no access to the page, cookies or storage.'
+  shipped: 'A learning playground for engineers with daily mixes, missions, a feature studio that type-checks with the real TypeScript compiler, a systems studio, and spoken interview practice alongside it.'
+started: Nov 2025
 ---
 
 ## What it is

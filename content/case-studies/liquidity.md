@@ -1,7 +1,22 @@
 ---
-title: "Liquidity"
-description: "One word moved two ways: a GSAP sine wave inside an SVG text clip, and Rapier rigid bodies filtered through a cached text mask"
-techStack: "Next.js, React, TypeScript, GSAP, Rapier2D, SVG, Canvas"
+title: Liquidity
+description: 'One word moved two ways: a GSAP sine wave inside an SVG text clip, and Rapier rigid bodies filtered through a cached text mask'
+techStack: 'Next.js, React, TypeScript, GSAP, Rapier2D, SVG, Canvas'
+role: 'Solo: design and engineering'
+status: Live at liquidity-ten.vercel.app
+facts:
+  - label: Physics step
+    value: 'Fixed 1/60 s, at most 4 per frame'
+  - label: Wave samples
+    value: 21 points across a 400-unit viewBox
+brief:
+  problem: 'I wanted the most convincing way to fill a word with water, so I tried two answers with almost nothing in common: a drawn sine wave and a pile of rigid bodies. Both needed an owner that could pause, stop and clean up after them.'
+  decisions:
+    - 'The wave is a generated sine path clipped by SVG text, and GSAP''s point-by-point blending turns its idle loop into a standing wave that sloshes.'
+    - 'The particles are drawn only where a cached text mask says a letter is, so the physics never needs to know the shape of the word.'
+    - 'Rapier advances in fixed steps with a capped accumulator, so a long stall cannot turn into a burst of steps.'
+  shipped: 'Two studies of the word LIQUID side by side, one a GSAP wave and one a Rapier simulation, with keyboard control, reduced motion support, light and dark themes and an SVG copy of the wave.'
+started: Feb 2025
 ---
 
 ## One word, two materials

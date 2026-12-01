@@ -1,7 +1,22 @@
 ---
-title: "Balloon Bonanza"
-description: "A physics playground of up to 100 balloons that drift, bounce, wobble at the knot and can be flung across the room"
-techStack: "React, TypeScript, Matter.js, Vite"
+title: Balloon Bonanza
+description: 'A physics playground of up to 100 balloons that drift, bounce, wobble at the knot and can be flung across the room'
+techStack: 'React, TypeScript, Matter.js, Vite'
+role: 'Solo: design and engineering'
+status: Live at balloon-bonanza.vercel.app
+facts:
+  - label: Balloons
+    value: Up to 100
+  - label: Bodies at full room
+    value: '200 bodies, 300 constraints'
+brief:
+  problem: 'Matter.js is built for things that fall and stack. Out of the box a balloon drops to the floor like a rubber ball. I wanted a room of them that drift, bounce like something full of air, trail a wobbling knot and fly when thrown.'
+  decisions:
+    - 'Each balloon is two bodies joined by three constraints, so the knot is free to trail and wobble instead of being welded on.'
+    - 'The float comes from low gravity and air friction, not density: mass cancels out of a fall, which the engine''s source confirmed.'
+    - 'A soft grab constraint lets the balloon lag the pointer, so a flick builds real velocity and becomes a throw.'
+  shipped: 'Up to a hundred balloons in a room that resizes, pauses, steps a frame at a time, respects reduced motion and can be played from the keyboard.'
+started: Mar 2025
 ---
 
 ## The problem

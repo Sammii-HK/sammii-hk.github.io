@@ -1,7 +1,22 @@
 ---
-title: "Flip"
-description: "Feature flags and A/B experiments: MurmurHash3 assignment, a small browser SDK, unique-visitor outcomes, Wilson intervals and Bonferroni-adjusted z-tests, behind management routes that need an operator token"
-techStack: "Next.js, TypeScript, Prisma, PostgreSQL, Zod"
+title: Flip
+description: 'Feature flags and A/B experiments: MurmurHash3 assignment, a small browser SDK, unique-visitor outcomes, Wilson intervals and Bonferroni-adjusted z-tests, behind management routes that need an operator token'
+techStack: 'Next.js, TypeScript, Prisma, PostgreSQL, Zod'
+role: 'Solo: design and engineering'
+status: Open source on GitHub
+facts:
+  - label: Comparison guard
+    value: 100 visitors and 10 of each outcome per group
+  - label: Request body cap
+    value: 16 KiB
+brief:
+  problem: 'Flags and experiments look simple, but a visitor has to land in the same variant without the server remembering them, a conversion has to be tied to the exposure that caused it, and the results page has to say something true about the numbers.'
+  decisions:
+    - 'Variants are assigned by hashing the visitor and experiment key with MurmurHash3, so the answer never needs storing.'
+    - 'Results count unique visitors, and a conversion only counts after a recorded exposure in that variant.'
+    - 'The results view uses Wilson intervals and Bonferroni-adjusted z-tests and never declares a winner, leaving the decision to a person.'
+  shipped: 'A self-hosted feature flag and experiment service with a decision API, a tracking API, a small browser SDK and a results view with rates, lift, intervals and adjusted p-values.'
+started: Mar 2026
 ---
 
 ## The idea

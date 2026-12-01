@@ -1,7 +1,22 @@
 ---
-title: "Teaching a computer to paint"
-description: "A painting engine built one episode at a time, then handed to six AI models as art director. Same brief, same canvas, same paints, one run each. The best model finished within 1.4 points of a 1998 algorithm, and none of them beat it."
-techStack: "JavaScript (ES modules), Node, ffmpeg, Claude Code subagents, Codex CLI"
+title: Teaching a computer to paint
+description: 'A painting engine built one episode at a time, then handed to six AI models as art director. Same brief, same canvas, same paints, one run each. The best model finished within 1.4 points of a 1998 algorithm, and none of them beat it.'
+techStack: 'JavaScript (ES modules), Node, ffmpeg, Claude Code subagents, Codex CLI'
+role: 'Solo: design and engineering'
+facts:
+  - label: Best model against the 1998 baseline
+    value: 21.0 error against 19.6
+  - label: Directors tested
+    value: '6, one run each'
+brief:
+  problem: 'Most AI art demos hide how the image was made and whether a simpler method would have done as well. I wanted a painting system where every decision is visible, every version is reproducible, and the model''s part can be measured against a baseline.'
+  decisions:
+    - 'I built it as a series of episodes on the same sunset, each adding one idea, so any two can sit side by side.'
+    - 'Paint mixes with Kubelka-Munk from eight real paints, so yellow and blue make green instead of a muddy sage.'
+    - 'The model only directs: it sees the target and canvas on a grid and writes notes, and a deterministic painter carries them out without showing it the score.'
+  shipped: 'A seeded, reproducible painting engine and an experiment with six AI directors. None beat Hertzmann''s fixed schedule at the finish, and the finished paintings are hard to tell apart by eye.'
+status: Live at sammii.dev/experiments
+started: Nov 2026
 ---
 
 ## The problem

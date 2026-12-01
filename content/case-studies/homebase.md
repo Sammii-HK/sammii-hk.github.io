@@ -1,7 +1,22 @@
 ---
-title: "Homebase"
-description: "A private operations console for the products I run alone: live health, an approval queue with tiered autonomy, acknowledgements that stop finished work resurfacing, and a pixel-art world that follows the London sky"
-techStack: "Next.js, React, TypeScript, WebAuthn, Service Workers, Push API, Canvas 2D, astronomy-engine"
+title: Homebase
+description: 'A private operations console for the products I run alone: live health, an approval queue with tiered autonomy, acknowledgements that stop finished work resurfacing, and a pixel-art world that follows the London sky'
+techStack: 'Next.js, React, TypeScript, WebAuthn, Service Workers, Push API, Canvas 2D, astronomy-engine'
+role: 'Solo: design and engineering'
+status: Private tool; no public site
+facts:
+  - label: Autonomy tiers
+    value: '4'
+  - label: Health checks
+    value: Every 10 seconds
+brief:
+  problem: 'Running several products alone, the hard part is staying oriented: which service is down, which post failed, which draft is waiting for a yes. Before Homebase that was spread across dashboards, log files and terminal tabs.'
+  decisions:
+    - 'Actions go through four autonomy tiers, and any action without a rule defaults to needing my approval.'
+    - 'The auto-approval threshold learns from my decisions but is clamped, capped per day and sends a push when it moves.'
+    - 'Agents acknowledge work with expiring entries, so finished or in-progress tasks stop resurfacing for a while.'
+  shipped: 'A passkey-protected PWA with live health, a review queue, money, job applications and chat, plus a pixel-art island whose pond shows system health and whose sky follows the real sun over London.'
+started: Mar 2026
 ---
 
 ## The problem

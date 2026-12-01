@@ -3,26 +3,28 @@
   "description": "One zoom gesture, every scale: a single engine that turns any subject with an axis into a map you pinch through, free on the web with an iPhone app alongside.",
   "techStack": "React Native, Expo, React Native Skia, RevenueCat",
   "role": "Solo: design, engineering, content and product",
+  "started": "Jun 2026",
   "status": "Free installable web app, with an iPhone app on the App Store",
-  "updated": "2026-11-19",
   "facts": [
-    {
-      "label": "Products",
-      "value": "iOS app and a PWA"
-    },
     {
       "label": "Maps live",
       "value": "8"
-    },
-    {
-      "label": "In the pipeline",
-      "value": "About 10 more"
     },
     {
       "label": "A new map",
       "value": "About 60 lines of config"
     }
   ],
+  "updated": "2026-11-19",
+  "brief": {
+    "problem": "Strata started as a single zoomable axis from the ISS to the edge of the observable universe, then the same pinch gesture turned out to work for anything with an axis, such as history and evolution. Building a separate app for each subject would have meant every fix made several times and every launch starting from nothing.",
+    "decisions": [
+      "One engine renders every map from about 60 lines of config, so a new subject is its data and its comparisons rather than a new app.",
+      "The web app is its own free, installable front door with wheel and trackpad input built for a desk, while packs are bought only in the iPhone app, so there is one billing system.",
+      "Locked maps can be browsed at overview zoom and only the depth is paywalled, with an unlock bar that always offers 'not now', so a pack is judged by looking at it."
+    ],
+    "shipped": "Eight maps are live on one renderer, free on the web at strata.sammii.dev and in an iPhone app on the App Store, with tap-to-compare sentences written for each subject."
+  },
   "blocks": [
     {
       "type": "prose",

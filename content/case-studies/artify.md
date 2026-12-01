@@ -1,7 +1,22 @@
 ---
-title: "Artify"
-description: "A sketch-to-illustration studio and an astronomy-aware daily pipeline that turns one hand-drawn character into images, reels and scheduled posts"
-techStack: "Next.js, TypeScript, FLUX.1 Kontext, DeepInfra, Llama 3.2 Vision, astronomy-engine, Remotion, fal.ai Kling, Sharp"
+title: Artify
+description: 'A sketch-to-illustration studio and an astronomy-aware daily pipeline that turns one hand-drawn character into images, reels and scheduled posts'
+techStack: 'Next.js, TypeScript, FLUX.1 Kontext, DeepInfra, Llama 3.2 Vision, astronomy-engine, Remotion, fal.ai Kling, Sharp'
+role: 'Solo: design and engineering'
+status: Live at artify-roan.vercel.app
+facts:
+  - label: Studio options
+    value: '35 colouring styles, 72 scenes'
+  - label: Video compositions
+    value: '4, at 1080 by 1920 and 30 fps'
+brief:
+  problem: 'I wanted one hand-drawn witch in every post for a small witchcraft and astrology account, coloured consistently and timed to the real sky. Every image is a paid model call, image models are bad at hands, and a daily job has to be predictable and never post something broken.'
+  decisions:
+    - 'The public studio never generates for visitors: a missing key switches generation off, and the owner key is checked with a constant-time comparison.'
+    - 'Each day''s plan is seeded from the date, so a dry run prints exactly what a live run would make without loading a credential.'
+    - 'I rewrote more than 35 scenes to keep hands out of frame, then made the hand check strict so that "could not tell" never counts as a pass.'
+  shipped: 'A web studio that turns the sketch into coloured illustrations and scenes with FLUX.1 Kontext, and a pipeline that plans a day from astronomical data, generates and checks images, renders reels and slides, and hands them to Spellcast to schedule.'
+started: Feb 2026
 ---
 
 ## The idea

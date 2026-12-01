@@ -1,76 +1,173 @@
 {
   "title": "Prism",
-  "description": "A component system that makes its behaviour inspectable: spring motion, shared overlays, three visual expressions and recorded AI response states.",
-  "techStack": "React, TypeScript, Spring Physics, Browser Top Layer",
+  "description": "A component system built on shared behaviour: one overlay engine in the browser's top layer, springs integrated against real time, one interaction contract tested across three visual expressions, and an AI response replayed from recorded local-model runs.",
+  "techStack": "React, TypeScript, Next.js, Popover API, CSS anchor positioning, Playwright",
   "role": "Solo: design, engineering and product",
+  "started": "Mar 2026",
   "status": "Live at prism.sammii.dev",
-  "updated": "2026-11-21",
+  "facts": [
+    {
+      "label": "Install with the shadcn CLI",
+      "value": "8 components"
+    },
+    {
+      "label": "Behaviour contract",
+      "value": "8 tests, run against 3 expressions"
+    }
+  ],
+  "updated": "2026-11-29",
+  "brief": {
+    "problem": "A component library is easy to make look varied and hard to make behave as one product. Menus, dialogs, sheets, toasts, form controls and an AI response each had to agree on Escape, focus, stacking, motion and what a screen reader hears, whatever they looked like.",
+    "decisions": [
+      "Every overlay goes in the browser's top layer as a manual popover or native dialog, with one dismiss stack and a presence hook, so Escape, outside presses, focus return, scroll locking and the exit spring are written once.",
+      "Three visual expressions implement one typed props contract, and the same keyboard and accessibility tests run against each of them; Reserved compiles the JavaScript spring constants into CSS linear() easings.",
+      "The AI response is a reducer over a stream of events, fed by replays of real local-model runs, so waiting, tool steps, stop, retry, failure and late events are designed states that tests can drive."
+    ],
+    "shipped": "Prism is live at prism.sammii.dev with an X-ray mode that draws springs, hit targets, focus order, roles and contrast over any component. Eight components, including the AI response, install with the shadcn CLI, and a test compiles all of them together outside the app."
+  },
   "blocks": [
     {
       "type": "prose",
       "heading": "From components to a system",
-      "body": "The interesting part of Prism is no longer an individual button. It is whether inputs, menus, dialogs and asynchronous responses behave like they belong to the same product. I moved the work towards shared behaviour: typed APIs, spring motion, a common overlay layer and visual expressions held to the same interaction contracts."
+      "body": "Prism started in March 2026 as a gallery of cursor-reactive experiments. In November I moved everything fun but unusable into a separate repository, and the question changed: not whether one button looks good, but whether a menu inside a dialog, a toast over a sheet and a streamed AI answer behave like parts of one product.\n\nMost of the answer lives in shared modules under `app/lib/hooks`: `overlay.ts` and `anchor.ts` for everything that floats, `attention.ts` for the point every component reacts to, `reduced-motion.ts`, and `assistant.ts` for AI responses."
     },
     {
-      "type": "decision",
-      "heading": "Keep the behaviour, change the expression",
-      "context": "A different visual language should not require a different keyboard model or props API.",
-      "options": [
-        {
-          "label": "Separate component implementations",
-          "detail": "Each expression could evolve independently, but behaviour would need to be checked and repaired in several places."
-        },
-        {
-          "label": "Shared behaviour with distinct expressions",
-          "detail": "Keep the interaction contract and vary the presentation. Test that contract across the expressions.",
-          "chosen": true
-        }
-      ],
-      "outcome": "The expressions become a test of the component system rather than separate galleries. Visual variety has to survive the same behavioural checks."
+      "type": "prose",
+      "heading": "One attention point, three inputs",
+      "body": "Prism's components react to a point on the screen. With only a mouse, touch and keyboard users would get a flat interface, so `attention.ts` widens it. A finger moves the point while it is down and releases it 700ms after lifting, so a tap settles instead of leaving a stuck hover. Keyboard focus moves the point to the centre of the focused element; a mouse click that moves focus does not count. Reduced motion is read live with `reducedMotionNow()`, cheap enough to call every frame, so the setting takes effect mid-animation."
     },
     {
       "type": "decision",
       "heading": "Let the browser own the layer",
-      "context": "A panel inside a transformed or clipped ancestor can disappear regardless of its z-index. Closing a native overlay immediately also cuts off its exit motion.",
+      "context": "A panel inside a transformed or `overflow: hidden` ancestor can be clipped or buried whatever its z-index. Every overlay (popover, menu, dialog, sheet, toast, tooltip) has that problem, and each had been solving Escape, focus and stacking its own way.",
       "options": [
         {
-          "label": "Portals and larger z-index values",
-          "detail": "Move each panel manually and manage its stacking outside the browser top layer."
+          "label": "Portals and z-index",
+          "detail": "Render each panel at the end of the body and manage stacking by hand. Familiar, but stacking contexts still leak and every component keeps its own Escape and outside-click logic."
         },
         {
-          "label": "Top layer with shared dismissal and presence",
-          "detail": "Use manual popovers and native dialogs, with a shared dismiss stack and spring presence. Prefer CSS anchor positioning where supported, with a measured JavaScript fallback.",
+          "label": "Browser light dismiss",
+          "detail": "`popover=\"auto\"` and `<dialog>` give the top layer and dismissal for free, but they close instantly, which leaves no room for an exit spring."
+        },
+        {
+          "label": "Top layer, manual dismissal",
+          "detail": "`popover=\"manual\"` and `showModal()` for the top layer, with one shared dismiss stack and a presence hook that keeps a panel mounted until its exit spring has finished.",
           "chosen": true
         }
       ],
-      "outcome": "Escape dismisses the top layer. Closing panels stay mounted through their exit spring. Modal focus return and scroll locking belong to the shared layer, rather than each component inventing them."
+      "outcome": "Nothing on the page can clip an overlay, and closing is never a cut. `tests/overlays.spec.ts` puts a popover trigger inside a clipped, transformed card and asserts the panel is `:popover-open`, sits below the trigger and extends past the card's bottom edge, under both positioning strategies."
     },
     {
       "type": "prose",
-      "heading": "Show the engineering",
-      "body": "X-ray makes hit targets, focus order, roles, contrast and springs visible while exploring a component. Its overlay joins the top layer too, so opening a dialog does not hide the inspection tools. This exposes implementation choices; it does not certify accessibility or replace testing."
+      "heading": "Springs integrated against real time",
+      "body": "Overlay springs advance by elapsed time in fixed 1/120s substeps, so a 120Hz screen moves them at the same speed as a 60Hz one, and the step is clamped so returning to a tab does not fling a panel. `usePresence` calls a render function every frame with progress from 0 to 1, writing styles straight to the DOM, so nothing re-renders per frame. A leaving panel unmounts once it is invisible.\n\nThe dismiss stack is a module-level array. Escape closes the top layer only. A press outside walks down from the top, dismissing each layer until one contains the target, so a menu inside a dialog closes before the dialog does."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`app/lib/hooks/overlay.ts`: the time-based spring step and the shared dismiss stack. Trimmed with `// …`.",
+      "code": "/** Advance a spring by `dt` seconds, in fixed 1/120s substeps (semi-implicit Euler). */\nexport const stepSpring = (s: SpringState, target: number, { k, d }: Spring, dt: number) => {\n  let left = Math.min(Math.max(dt, 0), 0.064); // a long pause (tab switch) does not fling it\n  while (left > 0) {\n    const h = Math.min(left, 1 / 120);\n    s.v += (k * (target - s.x) - d * s.v) * h;\n    s.x += s.v * h;\n    left -= h;\n  }\n};\n\n// …\n\nconst layers: Layer[] = [];\n\nconst onKeyDown = (e: KeyboardEvent) => {\n  if (e.key !== \"Escape\" || e.isComposing) return;\n  const top = layers[layers.length - 1];\n  if (!top) return;\n  // Default-prevented, so a native dialog underneath does not also close.\n  e.preventDefault();\n  e.stopPropagation();\n  top.dismiss(\"escape\");\n};\n\nconst onPointerDown = (e: PointerEvent) => {\n  const target = e.target;\n  if (!(target instanceof Node)) return;\n  for (const layer of [...layers].reverse()) {\n    if (layer.contains(target)) break;\n    layer.dismiss(\"outside\");\n  }\n};"
+    },
+    {
+      "type": "tradeoff",
+      "heading": "Owning dismissal",
+      "gave": "The browser's built-in light dismiss. Escape, outside presses and the dialog's `cancel` event (Android back, a close watcher) are now my code to maintain, and `useModal` has to intercept `cancel` to route it through the spring.",
+      "got": "One behaviour for every overlay: a native dialog underneath never closes with the one on top, an alertdialog ignores backdrop presses, nested scroll locks are counted, and focus returns to whatever opened the modal. `tests/overlays.spec.ts` checks each of these, keyboard first."
+    },
+    {
+      "type": "prose",
+      "heading": "Anchored where the browser can, measured where it cannot",
+      "body": "`useFloating` places a panel in one of two ways, chosen by feature detection. With CSS anchor positioning, `position-area` and `position-try-fallbacks` place and flip it, so scrolling costs no JavaScript; the frame loop only reads which side it landed on, so the entrance spring comes from the right direction. Otherwise JavaScript measures the trigger each frame, flips to the opposite side when that has more room, clamps the panel 8px inside the viewport, and writes `left` and `top` only when the position moves by half a pixel or more."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`app/lib/hooks/anchor.ts`: feature detection, the CSS anchor path and the measured fallback. Simplified: the excerpts come from `anchorPositioningSupported` and the layout effect inside `useFloating`.",
+      "code": "export const anchorPositioningSupported = (): boolean =>\n  typeof CSS !== \"undefined\" && CSS.supports(\"anchor-name: --a\") && CSS.supports(\"position-try-fallbacks: flip-block\");\n\n// …\n\nif (strategy === \"anchor\") {\n  trigger.style.setProperty(\"anchor-name\", name);\n  s.setProperty(\"position-anchor\", name);\n  s.setProperty(\"position-area\", positionArea(side, align));\n  s.setProperty(\n    \"position-try-fallbacks\",\n    isVertical(side) ? \"flip-block, flip-inline, flip-block flip-inline\" : \"flip-inline, flip-block, flip-inline flip-block\"\n  );\n  s.setProperty(MARGIN[side], `${offset}px`);\n}\ntry {\n  if (!el.matches(\":popover-open\")) el.showPopover();\n} catch {\n  // No Popover API: it still renders, fixed-position, just without the top layer.\n}\n\nconst place = () => {\n  const a = trigger.getBoundingClientRect();\n  if (strategy === \"anchor\") {\n    sideRef.current = landedOn(a, el.getBoundingClientRect(), side);\n  } else {\n    const p = computePlacement(a, { width: el.offsetWidth, height: el.offsetHeight }, side, align, offset);\n    const key = `${Math.round(p.x * 2)},${Math.round(p.y * 2)}`;\n    if (key !== last) {\n      s.left = `${p.x}px`;\n      s.top = `${p.y}px`;\n      last = key;\n    }\n    sideRef.current = p.side;\n  }\n  raf = requestAnimationFrame(place);\n};"
+    },
+    {
+      "type": "decision",
+      "heading": "Keep the behaviour, change the expression",
+      "context": "I wanted to show that a product written once could change its whole visual and motion language. A new look should not need a new keyboard model, and it should not quietly lose one either.",
+      "options": [
+        {
+          "label": "Separate component sets per look",
+          "detail": "Each look evolves freely, but roles, keys and focus would have to be checked and repaired in several places."
+        },
+        {
+          "label": "One typed contract, three expressions",
+          "detail": "`app/lib/core/contract.ts` defines the props for switch, checkbox, tabs, slider, select, text field, tooltip and button, with the promised behaviour written beside each type. Every expression implements exactly those props.",
+          "chosen": true
+        }
+      ],
+      "outcome": "Luminous is the original components behind thin adapters, with JavaScript springs. Reserved runs the same spring constants as CSS, with a View Transitions tab indicator. Editorial uses the platform itself: a real checkbox with `role=\"switch\"`, native range and select, and no easing. `/expressions` renders one settings page against the shared API, switchable live."
+    },
+    {
+      "type": "prose",
+      "heading": "One spring, two runtimes",
+      "body": "Reserved has no frame loop, but its motion should still feel like Luminous. `compileSpring` simulates a unit spring once with the same stiffness and damping, samples the trace into 40 stops and returns a CSS `linear()` easing, a duration and the measured overshoot. The hand-tuned constants stay the single source of truth, and the browser runs the curve, overshoot included, without script."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`app/lib/expressions/spring-css.ts`: a spring simulated once and handed to the browser as a `linear()` easing. Results are cached by stiffness, damping and point count.",
+      "code": "export const compileSpring = (stiffness: number, damping: number, points = 40): CompiledSpring => {\n  // …\n  const dt = 1 / 60;\n  let pos = 0;\n  let vel = 0;\n  const trace: number[] = [0];\n  let peak = 0;\n  // Run until the spring is within 0.1% of rest and nearly still, capped at 3s.\n  for (let i = 0; i < 180; i++) {\n    const acc = stiffness * (1 - pos) - damping * vel;\n    vel += acc * dt;\n    pos += vel * dt;\n    trace.push(pos);\n    peak = Math.max(peak, pos);\n    if (Math.abs(1 - pos) < 0.001 && Math.abs(vel) < 0.01) break;\n  }\n  // …\n  const compiled = {\n    easing: `linear(${stops.join(\", \")})`,\n    durationMs: Math.round((trace.length - 1) * dt * 1000),\n    overshoot: Math.max(0, peak - 1),\n  };"
+    },
+    {
+      "type": "prose",
+      "heading": "The contract is a test, not a promise",
+      "body": "`tests/contract.spec.ts` drives the same page in each expression with the keyboard only and asserts the same outcomes: tabs have one tab stop and answer arrows, Home and End; the slider steps with arrows and Page Up; the text field's error is its accessible description; the tooltip describes its trigger and Escape hides it; buttons are real `<button>` elements. Eight tests, three expressions, twenty-four runs."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`tests/contract.spec.ts`: one loop, every expression held to the same roles and keys. Two of the eight tests shown.",
+      "code": "const EXPRESSIONS = [\"luminous\", \"reserved\", \"editorial\"] as const;\n\n// …\n\nfor (const expression of EXPRESSIONS) {\n  test.describe(expression, () => {\n    test(\"tabs: one tab stop, arrows select, Home and End jump\", async ({ page }) => {\n      const product = await open(page, expression);\n      const tabs = product.getByRole(\"tab\");\n      await expect(tabs).toHaveCount(3);\n      await expect(product.locator('[role=tab][tabindex=\"0\"]')).toHaveCount(1);\n      // …\n    });\n\n    test(\"tooltip: shows on focus, describes its trigger, Escape hides\", async ({ page }) => {\n      const product = await open(page, expression);\n      const trigger = product.getByRole(\"button\", { name: \"About these settings\" });\n      await trigger.focus();\n      const tip = page.getByRole(\"tooltip\");\n      await expect(tip).toBeVisible();\n      await expect(trigger).toHaveAccessibleDescription(\"Changes apply to every device\");\n      await page.keyboard.press(\"Escape\");\n      await expect(tip).toBeHidden();\n    });\n    // …\n  });\n}"
+    },
+    {
+      "type": "failure",
+      "heading": "A tooltip that faded out but never left",
+      "what": "The first run of the contract suite failed on Reserved. After Escape, its tooltip looked gone but the test still found it: the closed tooltip stayed in the accessibility tree.",
+      "why": "Reserved animates with CSS transitions, and the tooltip only transitioned `opacity` and `transform`. Opacity 0 hides an element from the eye, not from assistive technology, so the `role=\"tooltip\"` element was still there to be read.",
+      "fix": "`visibility` is now transitioned alongside opacity and transform with the same compiled spring, so the tooltip leaves the accessibility tree once its fade ends. The same class of bug turned up again in the command palette: a closed panel at opacity 0 with `pointer-events: none` still held a focusable input. It is now `inert` and `aria-hidden` while closed, and the rest of the page is made inert while it is open."
+    },
+    {
+      "type": "prose",
+      "heading": "X-ray: the engineering, visible",
+      "body": "X-ray mode draws six layers over any page: the attention point and its input, live spring traces with overshoot and settle time, hit targets with anything under 24px flagged, the numbered focus order, roles and accessible names, and text contrast against WCAG AA and AAA. It can also simulate reduced motion through the same module the components read.\n\nIt only observes. A `MutationObserver` reads the inline styles components already write each frame; only a write that changes a value counts as movement, and a run is settled within 1% of its travel. Its overlay joins the top layer, so open dialogs do not hide it. Its first catch was the spring-toggle demo, whose switches had no accessible name. X-ray exposes implementation choices; it does not certify accessibility."
     },
     {
       "type": "decision",
       "heading": "Make AI behaviour repeatable",
-      "context": "An AI response interface needs to handle waiting, tool calls, partial answers, interruption and failure. A fresh model response on every visit would make those states difficult to compare and introduce a running cost.",
+      "context": "An AI response interface has to handle waiting, tool calls, partial answers, interruption and failure. A fresh model call on every visit would make those states impossible to compare or test, and would attach a running cost to a public demo.",
       "options": [
         {
           "label": "Call a model on every visit",
-          "detail": "Fresh output, but variable timing, variable content and a model bill attached to a public demo."
+          "detail": "Fresh output, but variable timing, variable content and a bill per view."
         },
         {
-          "label": "Replay recorded local-model events",
-          "detail": "Record real local Ollama output, preserve event timing and feed it through an abortable stream interface.",
+          "label": "Replay recorded local-model runs",
+          "detail": "Record real output from a local model with its real timing, and feed it through the same abortable stream interface a live model would use.",
           "chosen": true
         }
       ],
-      "outcome": "The demo can be stopped, retried and inspected without a paid call. An injected tool timeout is labelled, and a wrong-source run remains visible as a failure. The interface presents response state; it does not verify whether a model claim is true."
+      "outcome": "`scripts/record-assistant.ts` runs qwen2.5-coder 7B through local Ollama with two tools over Prism's own registry and writes every chunk, call and result with the time it happened. Five runs were recorded. Faults are injected only where a scenario says so, and the demo labels them: one tool call was made to time out, and the dropped connection is a replay cut 24 seconds in. The wrong-source run is kept as it happened: the model opened Radial menu instead of Menu, and the citation gives it away. No visitor triggers a model call."
     },
     {
       "type": "prose",
-      "heading": "AI interfaces beyond the answer bubble",
-      "body": "The AI response component makes tool arguments inspectable, reveals streamed text at an even pace, links citations only when a source exists and announces the completed answer once to screen readers. Latency states and the async button share timing rules for fast starts, slow requests and retry; settled states ignore late results. Token Compose explores a different boundary: a seeded generator produces layouts from a closed token vocabulary, and a validator rejects off-token values. It is deterministic generation, not an LLM choosing a layout, and the validator checks membership rather than taste or contrast."
+      "heading": "A response is a reducer",
+      "body": "`useAssistant` does not know whether its events are live or replayed: both are a `StreamSource`, an async iterable that stops when its abort signal fires. The phases are idle, waiting, thinking, tool, streaming, done, stopped and error. Stop keeps what arrived and marks any running tool step as stopped. Two guards make it safe to restart at any moment: each run takes an id, so events from an aborted run are dropped, and the reducer ignores any event once the response has settled."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`app/lib/hooks/assistant.ts`: a late event cannot move a settled response, and a superseded run cannot write at all. Simplified from the reducer and `start`.",
+      "code": "case \"stop\":\n  return busy(state.phase) ? { ...state, phase: \"stopped\", steps: state.steps.map((s) => (s.status === \"running\" ? { ...s, status: \"failed\", summary: \"Stopped\" } : s)) } : state;\n// …\ncase \"event\": {\n  if (!busy(state.phase)) return state; // a late event cannot move a settled response\n  // …\n}\n\n// in useAssistant().start:\nconst id = ++run.current;\n// …\nfor await (const event of source(ctl.signal)) {\n  if (id !== run.current) return;\n  lastEventAt.current = performance.now();\n  dispatch({ type: \"event\", event });\n}"
+    },
+    {
+      "type": "prose",
+      "heading": "States a reader can trust",
+      "body": "The timing rules come from two constants in `latency.ts`, shared with the latency states and `toast.promise`: nothing new is drawn for a response that starts within 400ms, and after 2,000ms of silence it says \"Still working\" with the seconds elapsed and a Stop. Text arrives in bursts, so `AIResponse` drains 14% of the backlog each frame, at least 0.6 characters, which reads evenly and still catches up. A stopped or failed response, or reduced motion, shows everything at once.\n\nA citation such as `[2]` becomes a link only when a tool returned source 2; otherwise it stays plain text. Screen readers hear the finished answer once, through a polite, atomic status region, not every token. `tests/ai-response.spec.ts` drives the replays at up to 20 times speed through seven Playwright tests, one of which measures the quiet window inside the page so a slow runner cannot blur it."
     },
     {
       "type": "links",
@@ -96,8 +193,14 @@
     },
     {
       "type": "prose",
-      "heading": "Installable, and what comes next",
-      "body": "Eight components install straight into a project with the shadcn CLI, for example `npx shadcn@latest add https://prism.sammii.dev/r/prism-menu.json`: async button, AI response, dialog, sheet, popover, tooltip, toast and menu. Each item carries the shared hooks it needs, such as overlay.ts, anchor.ts and assistant.ts, and a test compiles every item outside the app to prove it stands alone. The next form primitives and a shared OKLCH token contract are still to come."
+      "heading": "Installable, and proved standalone",
+      "body": "Eight components install with the shadcn CLI, for example `npx shadcn@latest add https://prism.sammii.dev/r/prism-menu.json`: async button, AI response, dialog, sheet, popover, tooltip, toast and menu. `scripts/build-registry.mjs` walks each item's imports with the TypeScript compiler, so it carries exactly the shared hooks it needs, and it refuses an import from outside `app/lib` or an undeclared package. The registry test writes every item into one temporary project outside the app and type-checks the lot in strict mode, failing if two items ship different contents for a shared file such as `overlay.ts`."
+    },
+    {
+      "type": "code",
+      "lang": "js",
+      "caption": "`scripts/registry.test.mjs`: every registry item, copied out of the app and compiled together. Simplified: the file writes, most compiler options and the diagnostics formatter are elided.",
+      "code": "test(\"all registry items coexist and compile outside the Prism app\", () => {\n  const fixture = mkdtempSync(resolve(tmpdir(), \"prism-registry-\"));\n  symlinkSync(resolve(root, \"node_modules\"), resolve(fixture, \"node_modules\"));\n  const files = new Map();\n  for (const item of registry.items) {\n    for (const file of item.files) {\n      assert.match(file.target, /^@ui\\/prism\\/[a-z0-9/.-]+\\.tsx?$/);\n      assert.ok(!file.target.includes(\"..\"));\n      const path = resolve(fixture, file.target.replace(\"@ui/\", \"components/ui/\"));\n      if (files.has(path)) assert.equal(files.get(path), file.content, `Shared file diverged: ${path}`);\n      files.set(path, file.content);\n    }\n  }\n  // … write every file into the fixture, then:\n  const program = ts.createProgram([...files.keys()], { /* … */ strict: true, noEmit: true });\n  const errors = ts.getPreEmitDiagnostics(program);\n  assert.equal(errors.length, 0, /* … */);\n});"
     },
     {
       "type": "links",

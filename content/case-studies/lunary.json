@@ -1,9 +1,9 @@
 {
   "title": "Lunary",
-  "description": "A subscription astrology app I founded and run alone: the sky is computed, never generated, and every AI reply is checked against the ephemeris before anyone sees it.",
-  "techStack": "Next.js 15, TypeScript, astronomy-engine, Prisma, PostgreSQL, Stripe, Capacitor, Llama 3.3 70B",
+  "description": "A subscription astrology app I founded and run alone: the sky is computed for the exact moment, never generated, and every AI reply is read back and checked against the ephemeris before anyone sees it.",
+  "techStack": "Next.js 15, TypeScript, astronomy-engine, Prisma, PostgreSQL, Stripe, RevenueCat, Capacitor, Llama 3.3 70B",
   "role": "Founder: design, engineering, product and operations",
-  "period": "May 2024 – now",
+  "started": "May 2024",
   "status": "Live at lunary.app",
   "facts": [
     {
@@ -11,77 +11,154 @@
       "value": "≤0.3′ against Swiss Ephemeris"
     },
     {
-      "label": "Grimoire",
-      "value": "2,000+ pages"
-    },
-    {
       "label": "MCP tools",
       "value": "97"
-    },
-    {
-      "label": "Commits",
-      "value": "5,000+"
     }
   ],
-  "updated": "2026-11-21",
+  "updated": "2026-11-29",
+  "brief": {
+    "problem": "Lunary is a subscription astrology app that only works if people can trust it: if it says the Moon is in Scorpio, the Moon had better be in Scorpio. A language model will describe the sky confidently and wrongly, my own astronomy code had shortcuts that looked plausible but were wrong, and I run the whole thing alone.",
+    "decisions": [
+      "All astronomy goes through one layer over astronomy-engine, enforced by a lint rule and an allowlist that may only shrink, so the interface, emails and AI guide read the same sky.",
+      "The guide is given the sky computed for the request instant, and every reply is parsed back into sky claims and checked against the ephemeris before it is shown or saved, with a false sentence replaced by a computed Sky check line.",
+      "Golden tests check positions and event times against Swiss Ephemeris, JPL and USNO references on every pull request, with an exhaustive sweep every night, after I found inverted moon phases, late stations and invented void-of-course windows in my own code."
+    ],
+    "shipped": "Lunary is live at lunary.app on the web, iOS and Android from one codebase, with Stripe and RevenueCat billing, 39 scheduled jobs and a 97-tool MCP server that lets one person run it."
+  },
   "blocks": [
     {
       "type": "prose",
       "heading": "Accurate first",
-      "body": "Most astrology apps either flatten the subject into one daily card or bury people in charts and jargon. Lunary sits between the two: real planetary positions, personal birth charts, a library deep enough to answer the questions a chart raises, and an AI guide to talk it through.\n\nThe product only works if people can trust it. If it says the Moon is in Scorpio, the Moon had better be in Scorpio. That one rule shaped the architecture, the AI and most of the hardest bugs."
+      "body": "Lunary is a subscription astrology app: real planetary positions, birth charts, a deep grimoire and an AI guide to talk it through. I design, build and run it alone.\n\nThree constraints shaped almost every technical decision. The product only works if people can trust it: if it says the Moon is in Scorpio, the Moon had better be in Scorpio. A language model will describe the sky fluently and wrongly, in a way most readers cannot catch. And there is one of me, so anything that relies on someone watching will eventually go unwatched. The answer to all three was the same: compute the sky in one place, check everything that talks about it against that place, and let tests do the watching."
     },
     {
-      "type": "decision",
-      "heading": "Compute the sky, never generate it",
-      "context": "A language model will happily describe the sky. It will also be wrong about it, confidently, and in a way most users cannot catch.",
-      "options": [
-        {
-          "label": "Let the model describe the sky",
-          "detail": "Simple, but every position becomes a guess dressed as a fact."
-        },
-        {
-          "label": "Compute positions, then hand them to the model",
-          "detail": "astronomy-engine works out where every body is. The model interprets those numbers and is told they are the only valid source for where anything is now.",
-          "chosen": true
-        }
-      ],
-      "outcome": "Positions are computed on the server, cached as a daily snapshot by a scheduled job, and passed into every guide conversation as a *current sky* block. Charts, transits, moon phases and void-of-course windows all come from the same ephemeris layer, so the interface and the AI can never disagree about the sky."
-    },
-    {
-      "type": "failure",
-      "heading": "The model still wrote the wrong sky",
-      "what": "On 1 October 2026 the guide answered \"With the Moon in Scorpio…\" and called a Scorpio ingress a current transit. The Moon was at 15° Gemini.",
-      "why": "Giving a model the right data does not stop it writing the wrong thing. The checker I already had for social copy let it through, because a Scorpio ingress fell inside its date window, and the Moon visits every sign within a month.",
-      "fix": "Every reply is now parsed back into sky claims and checked against the ephemeris at the moment of the request, before it is shown or saved. A stricter chat pass requires any planet-in-sign claim to match where the planet actually is. A false sentence is removed and a *Sky check* line with the computed position is added, so the false statement never stands. Natal placements (\"your Moon in Scorpio\") are recognised and left alone."
-    },
-    {
-      "type": "failure",
-      "heading": "My own astronomy was wrong too",
-      "what": "In July 2026 I found signs taken from the equatorial vector instead of ecliptic longitude, an inverted moon phase (full read as new), moon phases a day late, stations up to two days out, void-of-course windows hard-coded to 18:00–06:00 and a Mercury retrograde table that was hard-coded rather than computed.",
-      "why": "Each shortcut looked plausible on its own, and nothing compared the output with an independent ephemeris.",
-      "fix": "Every event is now dated by its exact instant in the right timezone, and void-of-course periods, retrogrades and zodiac seasons come from the ephemeris. Golden tests check positions against Swiss Ephemeris 2.10.03, to within 0.3 arcminutes for the Sun to Pluto, and run in CI on every pull request, with an exhaustive sweep every night."
+      "type": "prose",
+      "heading": "One door to the sky",
+      "body": "All astronomy lives in `src/lib/astronomy`, a thin layer over astronomy-engine. Its README states the rule: product code asks this layer for astronomical information and never calculates astronomy itself. Calculation sits inside: positions, speeds and the exact instants of lunations, ingresses, stations and void-of-course periods. Convention sits outside: orbs, rankings, meanings. Functions take an instant and explicit inputs, and never read the clock, the process time zone or a user record.\n\nThe rule is enforced, not hoped for. An ESLint `no-restricted-imports` rule forbids importing astronomy-engine anywhere else, and older consumers sit on an allowlist where every entry carries a written reason. A guard test fails on a new bypass, a stale entry or growth past the recorded ceiling. The list held 69 files when I drew the boundary in September 2026; it holds 18 now."
     },
     {
       "type": "code",
       "lang": "ts",
-      "caption": "The core of the ephemeris layer, simplified: geocentric, aberration-corrected, then converted to ecliptic longitude.",
-      "code": "import { AstroTime, Ecliptic, GeoVector } from \"astronomy-engine\";\n\nexport const eclipticLongitude = (body: Body, date: Date) =>\n  Ecliptic(GeoVector(ENGINE_BODY[body], new AstroTime(date), true)).elon;"
+      "caption": "`src/lib/astronomy/positions.ts`, trimmed. Geocentric, with aberration applied (the `true`), then converted to the true ecliptic of date. Retrograde is not a table: it is the sign of the speed.",
+      "code": "const ENGINE_BODY: Record<Body, EngineBody> = {\n  Sun: EngineBody.Sun,\n  Moon: EngineBody.Moon,\n  // …\n  Pluto: EngineBody.Pluto,\n};\n\n/** Apparent ecliptic longitude of date, degrees [0, 360). */\nexport function eclipticLongitude(body: Body, instant: Date | number): number {\n  const date = typeof instant === 'number' ? new Date(instant) : instant;\n  return Ecliptic(GeoVector(ENGINE_BODY[body], new AstroTime(date), true)).elon;\n}\n\n/** Longitude speed in degrees per day (negative while retrograde). */\nexport function longitudeSpeed(body: Body, instant: Date | number): number {\n  return longitudeChangePerTwoHours(body, instant) * 12;\n}"
+    },
+    {
+      "type": "decision",
+      "heading": "Compute the sky for the instant, never generate it",
+      "context": "The guide has to talk about the sky as it is now. Before October 2026 its prompt mixed the live sky with undated material from other days: personal transits up to three days ahead listed as current, earlier replies replayed verbatim, memory snippets saved weeks before, and a cached daily snapshot whose Moon could be a sign behind.",
+      "options": [
+        {
+          "label": "Let the model describe the sky",
+          "detail": "Simplest, but every position becomes a guess dressed as a fact."
+        },
+        {
+          "label": "Hand the model the daily snapshot",
+          "detail": "Cheap and already built for the interface. But the Moon changes sign every two to three days, and a cached snapshot's Moon could be a sign behind."
+        },
+        {
+          "label": "Compute for the request instant, and date everything else",
+          "detail": "Positions are computed for the exact moment of the request and given to the model as the only valid source for where anything is now. Everything else carries its own time.",
+          "chosen": true
+        }
+      ],
+      "outcome": "`computeCurrentSky(now)` is never cached across instants. The prompt block says what it is: *CURRENT SKY at* the request time, *computed from the ephemeris for this exact moment; the ONLY valid source for where any planet is now*, followed by a line saying that any other Moon sign anywhere else in the prompt is not where the Moon is now. Anything after the request is *upcoming*, however close, and sky statements are stripped from stale replies and memory snippets before they reach the prompt."
+    },
+    {
+      "type": "failure",
+      "heading": "The model still wrote the wrong sky",
+      "what": "On 1 October 2026 the guide answered \"With the Moon in Scorpio…\" and called \"Moon Enters Scorpio\" a current transit. The Moon was at 15° Gemini.",
+      "why": "Giving a model the right data does not stop it writing the wrong thing, and the prompt was also carrying material from other days. The checker I already had for social copy would not have caught it: it accepted \"Moon in Scorpio\" whenever a Scorpio ingress fell inside its 30-day window, and the Moon visits every sign within a month.",
+      "fix": "Every reply is now parsed back into sky claims and checked against the ephemeris at the request instant before it is shown or saved. A false sentence is removed and a *Sky check* line states the computed position and the next real ingress. The regression test replays that reply and checks the Moon against an independent lunar theory (Meeus, chapter 47) rather than astronomy-engine, so it cannot pass just because the app agrees with itself."
+    },
+    {
+      "type": "prose",
+      "heading": "Reading the reply back",
+      "body": "`checkGuideSkyClaims` splits a reply into sentences and runs three passes over each. The first finds ingresses written as happening now (\"Mars enters Leo\") and fails them unless the planet is already there, or the sentence dates the ingress correctly. The second finds every planet-in-sign claim, in either word order (\"the Moon in Scorpio\", \"Scorpio Moon\"), works out which time the clause refers to and asks which signs that planet occupies over that interval. The third runs the existing social-copy gate for events that do not exist, wrong dates and impossible aspects.\n\nThe hard part is time, not astronomy. \"Tomorrow, the Moon is in Cancer\" is a claim about tomorrow; \"The Moon is in Cancer, and tomorrow…\" is a claim about now, because a cue in a later clause does not reach back. \"When you were born\" and other years are not checked at all. Natal placements are the other trap: \"your Moon in Scorpio\" describes the user's chart, so a pair that matches their chart is left alone unless it is written as the sky, as in \"the Moon in Scorpio today\"."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "The planet-in-sign pass in `src/lib/ai/sky-claim-check.ts`, trimmed. A claim passes if the planet occupies that sign at any point in the interval the sentence refers to; otherwise the sentence goes and the correction is written from the ephemeris.",
+      "code": "for (const match of s.matchAll(positionRe)) {\n  // … resolve planet and sign, skip hypotheticals and lunations\n  const clause = clauseAround(s, start, match[0].length);\n  if (isNatal(s, start, planet, sign, clause)) continue;\n\n  const effective = timeOfClaim(clause.text, s.slice(0, clause.start), now);\n  if (!effective) continue; // historical: cannot be adjudicated here\n\n  claimsChecked++;\n  const ok = effective.some((iv) =>\n    signsDuring(planet, iv, payload, sky).has(sign),\n  );\n  if (ok) continue;\n\n  const live = skyPosition(sky, planet);\n  if (!live) continue;\n  const next = nextIngress(payload, planet, sign, nowMs);\n  flag(sentence, {\n    code: 'sign_contradiction',\n    planet,\n    claimedSign: sign,\n    actualSign: live.sign as ZodiacSign,\n    message: `${planet} is in ${live.sign} right now (${live.degree}°${String(live.minutes).padStart(2, '0')}′), not ${sign}${next ? `. It reaches ${sign} on ${formatInstant(next.instant)}` : ''}.`,\n  });\n}"
+    },
+    {
+      "type": "prose",
+      "heading": "Shown, then replaced",
+      "body": "Replies stream token by token, so a false sentence can already be on screen when the check runs on the complete text. If anything changed, the server sends a `replace` event and the client swaps the whole message. The corrected text is what gets saved, so a false claim cannot return later as conversation history. If the checker itself throws, sky statements are stripped rather than passed through unverified. A question about a past date is checked against noon UTC on that date instead of now."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "The streaming path in `src/app/api/ai/chat/route.ts`.",
+      "code": "// Every sky claim in the reply is checked against the ephemeris at the\n// request instant. If one was false the deltas already shown held it,\n// so the whole message is swapped for the checked text before\n// anything else, and the corrected text is what gets saved.\nconst verified = checkSky(\n  generated.text.replace(/\\n\\n+/g, '\\n\\n').trim(),\n);\nif (verified.skyCorrected) send('replace', verified.message);\n\nconst { usageResult, usage, saved } = await finalizeTurn({\n  text: verified.message,\n  modelUsage: generated.usage,\n  usedModel: true,\n});"
+    },
+    {
+      "type": "failure",
+      "heading": "My own astronomy was wrong too",
+      "what": "In July 2026 I found signs taken from the raw equatorial vector instead of ecliptic longitude, a moon phase named from the illumination phase angle as if it were elongation (so a full moon read as new), moon phases a day late, stations up to two days out, void-of-course windows invented as a flat 18:00 to 06:00 and a Mercury retrograde table written by hand rather than computed.",
+      "why": "Each shortcut looked plausible on its own, and nothing compared the output with an independent ephemeris.",
+      "fix": "Every event is now dated by its exact instant and rendered in an explicit time zone, and void-of-course periods, retrogrades and seasons come from the ephemeris. In September I moved the verified maths into the canonical layer and built golden fixtures from outside authorities: Swiss Ephemeris 2.10.03 for natal positions, USNO for seasons and moon phases, and Skyfield with JPL DE440s for ingresses, stations and void-of-course periods. They run on every pull request, with an exhaustive sweep every night."
+    },
+    {
+      "type": "prose",
+      "heading": "Tolerances with reasons",
+      "body": "Every fixture has a tolerance and a written reason. Planet longitudes must agree within 1 arcminute across eight reference charts, including a New York daylight-saving gap and overlap and a chart at Tromsø; measured, the Sun to Pluto agree within 0.3′. Ingress times are looser for slow planets: 3 minutes for the Sun, 60 for Saturn, 240 for Uranus, Neptune and Pluto, because astronomy-engine's 1 to 12 arcseconds of error becomes hours of timing for a body that barely moves. One fixture exists only to document a bug I could have shipped: J2000 longitudes instead of the ecliptic of date put the Sun's 2026 entry into Libra about nine hours late."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`__tests__/golden/astronomy/natal-chart.test.ts`. The assertion compares strings, so a failure names the planet and the miss in arcminutes.",
+      "code": "describe.each(CHARTS)('golden chart %s', (id, c) => {\n  it('planet longitudes are within 1′ at the reference instant', () => {\n    const chart = getAstrologicalChart(\n      utcOf(c),\n      new Observer(c.input.lat, c.input.lon, 0),\n    );\n    for (const body of PLANETS) {\n      const got = chart.find((p) => p.body === body);\n      expect(got).toBeDefined();\n      const diff = arcminDiff(got!.eclipticLongitude, c.positions[body].lon);\n      expect(`${body} ${diff.toFixed(2)}′`).toBe(\n        `${body} ${Math.min(diff, 1).toFixed(2)}′`,\n      );\n    }\n  });\n  // … retrograde flags, angles, five house systems, progressions\n});"
+    },
+    {
+      "type": "decision",
+      "heading": "Cache the day, not the moment",
+      "context": "Most of the interface only needs a daily snapshot of positions, the moon phase and the day's transits. But Next.js's `unstable_cache` lowers the revalidate time of any statically rendered page that calls it, and about 2,000 grimoire pages showed a small live-sky taster that called it.",
+      "options": [
+        {
+          "label": "A two-hour cache",
+          "detail": "The original setting. It bought no freshness, because fast planets were recomputed outside the cache anyway, and every grimoire page with the taster regenerated every two hours instead of every 30 days."
+        },
+        {
+          "label": "One row per day, cached for 24 hours, freshened at read time",
+          "detail": "A scheduled job writes the day's row at 06:00 UTC with an upsert and revalidates the cache tags. Reads take the row, then recompute the Moon, Sun, Mercury, Venus, Mars and the moon phase for the current moment.",
+          "chosen": true
+        }
+      ],
+      "outcome": "The grimoire went back to regenerating every 30 days; the two-hour setting had been most of my ISR write bill. The taster now computes the sky in the browser, and a comment beside the cache says why nothing static should call it to show where planets are now: the positions freeze with the cached page. Fast planets are freshened only for today's date. For tomorrow the midnight positions are kept, because overwriting them would hide the very ingress the sign-change detector is looking for."
     },
     {
       "type": "prose",
       "heading": "AI with a budget and a ceiling",
-      "body": "The guide runs on Llama 3.3 70B, an open-weights model on hosted inference, through an OpenAI-compatible client so the provider can change without rewriting the product. Each call has a 60-second timeout and at most one retry. Token costs are recorded in analytics, with an admin view of spend, and each plan has a daily message quota stored in Postgres."
+      "body": "The guide runs on Llama 3.3 70B, an open-weights model on DeepInfra, through an OpenAI-compatible client, so the provider can change without rewriting the product. Before I set limits, no client had a timeout: the OpenAI SDK default waits ten minutes with two retries, so a stalled call could hold a serverless function until the platform killed it. Timeouts now sit at the fetch layer, so they also cover streams and any call site added later. Retries are capped at one, enough to absorb a transient 429 or 502 without tripling the worst-case spend. Reply length is capped by request type."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`src/lib/ai/limits.ts`, trimmed. The caller's own abort signal still works: the two are merged.",
+      "code": "/** Whole-request ceiling for DeepInfra chat/text calls (streams included). */\nexport const DEEPINFRA_REQUEST_TIMEOUT_MS = 60_000;\n\n/** Retries after the first attempt, for SDK-level retry loops. */\nexport const AI_MAX_RETRIES = 1;\n\n/**\n * Wrap fetch so every request is aborted after `timeoutMs`, merged with any\n * signal the caller (e.g. the AI SDK's abortSignal) already passed.\n */\nexport function fetchWithTimeout(\n  timeoutMs: number,\n  baseFetch: FetchLike = (...args) => fetch(...args),\n): FetchLike {\n  return (input, init) => {\n    const timeout = AbortSignal.timeout(timeoutMs);\n    const signal = init?.signal\n      ? AbortSignal.any([init.signal, timeout])\n      : timeout;\n    return baseFetch(input, { ...init, signal });\n  };\n}"
     },
     {
       "type": "tradeoff",
-      "heading": "Burst limits in memory",
-      "gave": "Per-user, per-IP and global burst limits live in memory, so on serverless they only hold within one instance.",
-      "got": "No database round trip on every message. The limit that has to hold, the daily quota, is durable in Postgres; the in-memory layer only takes the edge off bursts."
+      "heading": "Limits that are cheap, not exact",
+      "gave": "The burst limits, one request a second per user and ten a minute per IP, live in process memory, so on serverless they only hold within one instance. The daily message quota is one Postgres row per user, but each instance reads it through its own in-memory cache, so a user whose requests land on different instances can get a few more messages than their plan allows.",
+      "got": "No database round trip for the burst check, and one quota read per user per day on each instance. Every call is bounded by a token cap and a timeout, so a miscount costs a few cheap replies, not a runaway bill."
+    },
+    {
+      "type": "prose",
+      "heading": "Billing that tolerates retries",
+      "body": "Billing is Stripe subscriptions with trials, plus RevenueCat for app store purchases. Stripe delivers webhooks at least once, so the handler verifies the signature and writes the event id into `stripe_webhook_events` before doing anything else. A retry increments a counter on the existing row, and an event already marked completed is acknowledged with a 200 and not applied again.\n\nIt is not airtight, and the code says so. Only the subscription path marks an event completed; other handlers rely on their own idempotency, such as `ON CONFLICT (event_id) DO NOTHING` on deterministic ids. If the idempotency insert itself fails, processing continues: a duplicate I can reconcile beats a payment I never record. Checkout has its own layers against a double subscription, ending in an idempotency key built from the user, the price, the minute and a per-tap attempt id, so a retried tap returns the same session."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "The top of `src/app/api/stripe/webhooks/route.ts`, trimmed: verify, record by event id, then decide.",
+      "code": "let event: Stripe.Event;\ntry {\n  event = stripe.webhooks.constructEvent(body, signature, webhookSecret);\n} catch (err) {\n  return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });\n}\n\n// === IDEMPOTENCY CHECK ===\ntry {\n  const existingEvent = await sql`\n    INSERT INTO stripe_webhook_events (\n      event_id, event_type, processing_status, raw_payload, created_at\n    ) VALUES (\n      ${event.id}, ${event.type}, 'processing', ${JSON.stringify(event)}, NOW()\n    )\n    ON CONFLICT (event_id) DO UPDATE SET\n      retry_count = stripe_webhook_events.retry_count + 1,\n      updated_at = NOW()\n    RETURNING processing_status, retry_count\n  `;\n\n  if (existingEvent.rows[0]?.processing_status === 'completed') {\n    return NextResponse.json({ received: true, idempotent: true });\n  }\n} catch (error) {\n  console.error('[Webhook] Idempotency check failed:', error);\n  // Continue processing - better to risk duplicate than fail\n}"
     },
     {
       "type": "prose",
       "heading": "Built to be run by one person",
-      "body": "Billing is Stripe subscriptions with trials, plus RevenueCat for app store purchases. The webhook handles subscriptions, checkouts, invoices, refunds and disputes, and records each event by its id, so a retried webhook is acknowledged and never applied twice. Each checkout tap carries its own idempotency key, so a double tap cannot create two subscriptions.\n\nThe iOS and Android apps are a Capacitor shell around the live site, so one codebase ships everywhere, with native push alongside web push. 39 scheduled jobs handle the daily sky snapshot, email, content and experiments. A 97-tool MCP server lets me run analytics, the grimoire, content and operations from an agent, which is how one person keeps all of this running."
+      "body": "The iOS and Android apps are a Capacitor shell whose WebView loads the live site, so one codebase ships everywhere, with native push through Firebase alongside web push. 39 scheduled jobs handle the daily sky snapshot, email, metrics and experiments. Every pull request runs lint, type checks and the unit, golden and integration tests; release candidates also build and run end-to-end smoke tests. A 97-tool MCP server lets me run analytics, content and operations from an agent.\n\nTwo things are still open. The astronomy allowlist has 18 entries, several with a note on how to retire them, and the aim is zero. And the sky check is a set of patterns over English: it catches the shapes of claim I have seen and tested, not every way a model could phrase one. That is why the prompt still carries the computed sky, and the check is the second line of defence, not the first."
     },
     {
       "type": "metrics",
@@ -90,8 +167,8 @@
         {
           "label": "Ephemeris accuracy",
           "value": "≤0.3′",
-          "note": "Sun to Pluto, against Swiss Ephemeris 2.10.03",
-          "source": "Golden astronomy tests in the Lunary repository"
+          "note": "Largest error 0.29′ across the 8 reference charts, Sun to Pluto, against Swiss Ephemeris 2.10.03. The golden test fails anything over 1′",
+          "source": "Measured with `eclipticLongitude` against `__tests__/fixtures/astronomy/positions.json`, main at 30 November 2026"
         },
         {
           "label": "Prerendered grimoire pages",
@@ -102,14 +179,19 @@
         {
           "label": "MCP tools",
           "value": "97",
-          "note": "Grimoire, analytics, social, admin, growth, revenue and more",
-          "source": "Tool registrations in the MCP server, 21 November 2026"
+          "note": "Grimoire, analytics, social, admin, growth and more",
+          "source": "Tool registrations in `lunary-mcp/src`, main at 30 November 2026"
+        },
+        {
+          "label": "Scheduled jobs",
+          "value": "39",
+          "source": "The `crons` list in `vercel.json`, main at 30 November 2026"
         },
         {
           "label": "Unit test files",
           "value": "1,000+",
-          "note": "Jest, plus 34 Playwright end-to-end specs",
-          "source": "Test files tracked in the repository, 21 November 2026"
+          "note": "Jest, plus 29 Playwright end-to-end specs",
+          "source": "Test files tracked on main, 30 November 2026"
         }
       ]
     },

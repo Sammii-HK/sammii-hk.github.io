@@ -1,60 +1,135 @@
 {
   "title": "Orbit",
-  "description": "Connecting evidence, specialist jobs, drafting and review in a content operation, with an inspectable boundary between preparing work and publishing it.",
+  "description": "A team of 28 agents that researches, writes and edits for my brands, with deterministic checks, a weighted rubric and fabrication gates between a model's draft and anything with my name on it.",
   "techStack": "Shell, Python, Node.js, JSON job definitions, Local models",
   "role": "Solo: design, engineering and operation",
-  "status": "Source walkthrough rebuilt locally; public replacement not deployed",
+  "started": "Mar 2026",
+  "status": "Runs daily on my own server",
+  "facts": [
+    {
+      "label": "Editor rubric",
+      "value": "11 dimensions, after 5 gates"
+    },
+    {
+      "label": "Approval floor",
+      "value": "A score of 88"
+    }
+  ],
   "updated": "2026-11-20",
+  "brief": {
+    "problem": "I run several products and brands alone, and each needs research, writing and review every day. Language models write fluent, confident drafts, which is exactly the risk: an invented launch, a made-up revenue figure or a tired hook would go out under my name.",
+    "decisions": [
+      "Every draft passes deterministic checks before a model judges it: banned hook openings, a specificity rule, word limits per line, and patterns that catch invented revenue figures and wrong chart placements.",
+      "The editor scores against an 11-dimension rubric only after five gates: a first-person claim missing from the completed-work and live-metrics context bins the draft, stale tropes cap its score, AI-sounding phrasing forces a rewrite, a near-copy of the last 30 posts is rejected, and a draft with nothing specific in it fails.",
+      "A final deterministic gate rejects anything under 88 or carrying banned phrases, dashes or the wrong length, and every rejection is logged to a failure library that later runs learn from."
+    ],
+    "shipped": "28 agents, each a JSON file with its own model, tools and spending cap, run by one orchestrator with checkpoints and three failure tiers, plus a harness that compares models on the same test cases. Nothing publishes itself: approved drafts wait for my review."
+  },
   "blocks": [
     {
       "type": "prose",
-      "heading": "The operation is the product",
-      "body": "Orbit coordinates jobs with different responsibilities: planning, analytics, research, optimisation, writing and review. The difficult part is keeping evidence, account identity and the state of the work attached as it passes between them. A collection of prompts does not establish that a useful result reached the end."
+      "heading": "One person, a team of agents",
+      "body": "I run several products and brands on my own. Each of them needs the same daily work: plan what to say, research what is happening, read the analytics, write, edit and decide what is good enough. Orbit is that work done by agents, on a schedule, on my own server.\n\nThere are 28 of them: a planner, researchers, scouts, analysts, a scriptwriter, an editor and more. Each agent is a JSON file that names its model, the MCP tools it may use and a spending cap. One orchestrator runs them in order, hands context between them through shared files and records what happened. Adding a job means adding a file, not standing up a service."
     },
     {
-      "type": "failure",
-      "heading": "The old demo showed the wrong evidence",
-      "what": "The public control room generated its own activity, tool calls, publication totals and estimated spend. It could look like a functioning operation without showing any real execution evidence.",
-      "why": "It illustrated a tidy pipeline rather than the current implementation. The scheduler is a script, and the lean content path is review-only. A fixed fleet count and animated publishing board obscured those distinctions.",
-      "fix": "The replacement is an interactive source walkthrough with full, lean-content and research modes. Stage details show inputs, outputs, boundaries and retained source excerpts. It is labelled as a dated implementation snapshot, not a live run."
+      "type": "code",
+      "lang": "json",
+      "caption": "`models.json`. Agents ask for a role such as `@writer` or `@fast`, never a model name, so swapping the model behind a role changes every agent that uses it.",
+      "code": "{\n  \"roles\": {\n    \"pro\": \"Qwen/Qwen3-235B-A22B\",\n    \"standard\": \"deepseek-ai/DeepSeek-V3-0324\",\n    \"fast\": \"Qwen/Qwen3-30B-A3B\",\n    \"local\": \"ollama/qwen3:8b\",\n    \"reasoning\": \"deepseek-ai/DeepSeek-R1-0528-Turbo\"\n  }\n}"
+    },
+    {
+      "type": "prose",
+      "heading": "Fluency is the risk",
+      "body": "Getting a model to write a post is easy. The hard part is that it writes a confident, well-formed post either way. It will invent a launch I never did, quote a revenue figure it has never seen, reach for a hook that a hundred other accounts used this week, or produce something correct and forgettable. Every one of those would go out under my name.\n\nSo most of Orbit is not generation. It is a quality system around generation, and it runs in a particular order: cheap deterministic checks first, a model judging against an explicit rubric second, and a deterministic gate again at the end."
+    },
+    {
+      "type": "prose",
+      "heading": "Deterministic before probabilistic",
+      "body": "Some failures do not need a model to spot them. A placeholder left in on-screen text, a hook that opens with \"here's what\", a line with twelve words on a phone screen, a figure followed by \"MRR\": code can reject all of these for free, every time, before any model spends a token judging the draft.\n\nThe specificity rule is the one I like most. A hook has to contain at least one concrete anchor: a number, a first-person pronoun, a time or a proper noun. It is a crude heuristic, and it removes a whole class of vague, generic openers."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "From the script validator in `orchestrator.sh`. Each check returns a reason, so a rejection says exactly why.",
+      "code": "BANNED_HOOK_STARTS = [\n    \"here's what\", \"the truth about\", \"pov:\", \"things that\",\n    \"can we talk about\", \"what nobody tells you\", \"why nobody\",\n    \"stop scrolling\", \"wait for it\", \"you need to hear this\",\n]\n\n# Must contain at least one of: a number, a proper noun,\n# a time reference, or a first-person pronoun\nif not (has_number or has_first_person or has_time or has_proper_noun):\n    return False, f'hook lacks specificity: {hook}'\n\n# onScreenText lines max 8 words\nif word_count > 8:\n    return False, f'onScreenText line {i+1} has {word_count} words (max 8)'\n\n# Specific MRR/revenue amounts are almost certainly fabricated\nif re.search(r'[\\$\\£\\€]\\d+k?\\s*(mrr|arr|revenue|month)', full_text):\n    return False, 'likely fabricated revenue claim'"
+    },
+    {
+      "type": "prose",
+      "heading": "Five gates before a score",
+      "body": "Drafts that survive the validator reach the editor agent, which does not score anything until five gates have run:\n\n1. **Fabrication.** Every first-person claim (\"I shipped\", \"I launched\", \"I built X this week\") is checked against the completed-work, active-work and live-metrics context injected into the run. A claim that is not there bins the draft outright, with no rewrite, and the reason is logged as `fabricated_activity`.\n2. **Stale tropes.** Each trope in `stale-tropes.json` has trigger patterns and a score ceiling. A match caps the draft, two matches cap it lower, and going over the ceiling needs a written, concrete justification.\n3. **AI smell.** Crutch phrases, filler words, generic engagement questions and clickbait openers each add points. Three points forces a rewrite; five bins it.\n4. **Duplicates.** The editor reads the last 30 published and scheduled posts and rewrites or bins anything a reader would recognise as the same angle.\n5. **Specificity.** Verified numbers and named tools add points; vague emotional filler and motivational language take them away. A negative total caps the Specificity dimension."
     },
     {
       "type": "decision",
-      "heading": "Separate the modes",
-      "context": "Research, drafting and a full orchestration cycle do not need the same chain of work.",
+      "heading": "Score with a rubric, not a feeling",
+      "context": "A single \"how good is this, out of 100\" from a model drifts. It is generous, it rewards polish over substance, and it gives no reason I can act on when a draft fails.",
       "options": [
         {
-          "label": "One pipeline for every task",
-          "detail": "A simple explanation that hides differences in responsibility and cost."
+          "label": "One holistic score",
+          "detail": "Simple, and Spellcast already exposes one. But nothing to calibrate, and nothing to learn from when it is wrong."
         },
         {
-          "label": "Show the distinct code paths",
-          "detail": "The full path coordinates planning and enrichment. Lean content writes and reviews. Research updates context without running the writing stages.",
+          "label": "A weighted rubric with explicit anchors",
+          "detail": "Eleven dimensions scored separately, each with a weight and a description of what high and low look like.",
           "chosen": true
         }
       ],
-      "outcome": "The walkthrough reflects the selected orchestration paths without claiming every job runs on every cycle. Model-backed jobs and deterministic scripts are distinct."
+      "outcome": "The editor scores eleven dimensions from 0 to 100 and computes a weighted composite. Scroll-stop factor carries 20%, hook strength 15%, originality and engagement architecture 12% each, specificity 10%, voice consistency and pillar alignment 8% each, then content-market fit, platform fit, readability and trending relevance. Voice is scored against the account's real brand voice profile, with fixed deductions for anything on its do-not list."
     },
     {
       "type": "prose",
-      "heading": "A passing score is not publishing authority",
-      "body": "The editor’s current instruction is human review only and prohibits creating, scheduling or publishing posts through the connected service. The scheduler source defaults to review-only unless explicitly enabled. Dedicated account pipelines own publishing. Those source boundaries do not prove the current production configuration, which the public walkthrough does not read."
+      "heading": "Designed against inflation",
+      "body": "Models are generous markers, so the rubric argues with that directly. If every draft in a batch scores above 85, the editor has to step back and re-score. The median draft should land between 70 and 78. A post that is correct, on-brand and rule-compliant but could have been written by any model scores 65 to 72, because compliance is the minimum, not the goal. An originality score above 85 needs a one-sentence answer to \"why has nobody else posted this exact take this week?\", or it is held to 70.\n\nThe instruction I care about most is the simplest: a file with no recommended posts is the correct output when the batch is weak."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "`approved-content-quality-gate.py`, the last word. It runs after the editor, without a model, so a generous score cannot carry a broken post through.",
+      "code": "MIN_SCORE = 88\n\ndef quality_issues(item):\n    issues = []\n    if score_for(item) < MIN_SCORE:\n        issues.append(f\"score below {MIN_SCORE}\")\n    for phrase in [\"i shipped\", \"i launched\", \"i built\", \"journey\",\n                   \"game changer\", \"manifest\", \"hustle\", \"mindset\"]:\n        if phrase in lowered:\n            issues.append(f\"banned/fabrication-risk phrase: {phrase}\")\n    if \"\\u2014\" in text or \"\\u2013\" in text:\n        issues.append(\"dash punctuation\")\n    if len(text) < 45 or len(text) > 420:\n        issues.append(f\"length {len(text)}\")\n    return issues"
     },
     {
       "type": "prose",
-      "heading": "Keep a place for failed work",
-      "body": "The full pipeline records completed and failed jobs in a checkpoint. Resume can skip completed work. Job tiers influence failure handling, so the case study does not claim that every failed dependency always stops downstream work. A later recorded execution should preserve the holds and failures as well as the successful outputs."
+      "heading": "Failures teach the next run",
+      "body": "Every binned draft is written to a failure library with its reason. Before scoring, the editor reads that library and applies deductions to drafts that match a known failure pattern. At the start of each run, the orchestrator also compiles my own feedback on past drafts into a short context file that the writing agents read before they write. A mistake I reject once costs points the next time anyone makes it."
+    },
+    {
+      "type": "decision",
+      "heading": "Choose models with evidence",
+      "context": "Open-weight models are cheap enough to swap often, and they fail in different ways: one leaks its reasoning, another wraps JSON in code fences, another invents numbers. Choosing by reputation would hide all of that.",
+      "options": [
+        {
+          "label": "Pick by benchmark reputation",
+          "detail": "Fast, but general benchmarks say nothing about this pipeline's output contract."
+        },
+        {
+          "label": "An evaluation harness on Orbit's own cases",
+          "detail": "The same scriptwriter, planner and editor cases run across several models, with the raw responses kept and scored.",
+          "chosen": true
+        }
+      ],
+      "outcome": "`evaluate_models.py` runs each case against every candidate and scores the failure modes that actually break the pipeline. Any number in a draft that is not in the live-metrics file counts as suspicious, so a model that invents figures loses points in the evaluation before it can do it in production."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "How the harness scores a response. Invalid JSON is the worst failure, because nothing downstream can read it.",
+      "code": "score = 100\nif leaked_thinking:        # <think> tags in the output\n    score -= 30\nif leaked_fences:          # ``` around the JSON\n    score -= 15\nif not json_valid:\n    score -= 40\nif wrong_shape:\n    score -= 20\nif suspicious_numbers:     # numbers not found in live metrics\n    score -= min(25, len(suspicious_numbers) * 5)\nif semantic_issues:        # wrong account IDs, missing variants\n    score -= min(25, len(semantic_issues) * 6)"
+    },
+    {
+      "type": "prose",
+      "heading": "When an agent fails",
+      "body": "A run of 28 agents will have failures, so every agent has a tier. A critical agent (planner, scriptwriter, editor, scheduler, intelligence) stops the pipeline, because carrying on would produce work built on nothing. An enrichment agent is logged and skipped, because a missing research angle makes the output thinner, not wrong. An optional agent is skipped quietly. Each run writes a checkpoint of completed, failed and pending agents, so `orchestrator.sh pipeline --resume` picks up where a stopped run left off instead of paying for finished work twice. Local models sit behind a lock with timeouts, and fall back to smaller local models when the requested one is missing."
+    },
+    {
+      "type": "code",
+      "lang": "bash",
+      "caption": "Tier handling in `orchestrator.sh`.",
+      "code": "case \"$tier\" in\n  critical)\n    echo \"Pipeline stopped: $agent failed (critical agent)\"\n    return 1 ;;\n  enrichment)\n    log_activity \"$agent\" \"skipped_failure\" \"tier=enrichment\"\n    return 0 ;;\n  optional)\n    return 0 ;;\nesac"
     },
     {
       "type": "tradeoff",
-      "heading": "An explanation you can verify",
-      "gave": "A constantly moving board with impressive-looking numbers.",
-      "got": "A finite, inspectable source snapshot with no model request on a visitor’s click. Runtime claims need a separate reviewed execution record."
-    },
-    {
-      "type": "prose",
-      "heading": "What this audit used",
-      "body": "The replacement was checked against the local orchestrator.sh, scheduler configuration and scripts, and research-contract implementation on 20 November 2026. That working tree contains unreleased changes. The public demo replacement is prepared separately from the production runtime; no schedules, agents or publishing permissions were changed."
+      "heading": "A passing score is not permission to publish",
+      "gave": "Posts going out automatically. The editor used to schedule anything that scored 88 or more.",
+      "got": "Nothing reaches an audience without me. The editor now scores, fixes and writes approved drafts to a review file, and it has no tools that can create, schedule or submit a post. Publishing belongs to Spellcast, after I have read it."
     },
     {
       "type": "links",

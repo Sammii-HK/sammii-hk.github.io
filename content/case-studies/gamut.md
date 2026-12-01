@@ -1,7 +1,22 @@
 ---
-title: "Gamut"
-description: "An OKLCH theme builder: colour scales from a base hex, chroma pulled back into sRGB by binary search, semantic tokens for light and dark, a live preview and exports that keep working when you rename things"
-techStack: "Next.js, React, TypeScript, OKLCH, Tailwind CSS"
+title: Gamut
+description: 'An OKLCH theme builder: colour scales from a base hex, chroma pulled back into sRGB by binary search, semantic tokens for light and dark, a live preview and exports that keep working when you rename things'
+techStack: 'Next.js, React, TypeScript, OKLCH, Tailwind CSS'
+role: 'Solo: design and engineering'
+status: Live at gamut.sammii.dev
+facts:
+  - label: Scale steps
+    value: '11'
+  - label: Semantic tokens
+    value: '13'
+brief:
+  problem: 'HSL colours at the same lightness do not look equally bright, so a scale cannot promise that step 500 of one colour matches step 500 of another. OKLCH makes that possible, but it also describes colours a screen cannot show.'
+  decisions:
+    - 'Every scale walks a fixed lightness table, so steps match across colours even though a bright yellow comes out darker.'
+    - 'Out of gamut colours give up chroma through a bisection search instead of clipping channels, which keeps the hue honest.'
+    - 'Semantic tokens point at a scale''s ID, not its name, after a rename once turned a whole theme grey.'
+  shipped: 'An OKLCH theme builder that generates eleven-step scales, checks contrast, maps thirteen semantic tokens for light and dark, previews them on real components and exports CSS, Tailwind, JSON or Style Dictionary, with the theme kept in the URL.'
+started: Mar 2026
 ---
 
 ## The problem

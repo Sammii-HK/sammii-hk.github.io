@@ -1,44 +1,125 @@
 {
   "title": "Lattiq",
-  "description": "Repairing a local-first editor, from a misread heartbeat to measured convergence after offline edits.",
+  "description": "A local-first rich text editor built on a Yjs CRDT: documents live on your device, survive going offline and merge with anyone else's without a server deciding who wins.",
   "techStack": "Next.js, Lexical, Yjs, IndexedDB, WebSockets",
   "role": "Solo: design, engineering and product",
-  "status": "Live; real-time collaboration verified locally, waiting on a hosted room server",
+  "started": "Feb 2026",
+  "status": "Live at lattiq.sammii.dev",
+  "facts": [
+    {
+      "label": "Merge model",
+      "value": "Yjs CRDT, no central ordering"
+    },
+    {
+      "label": "Largest sample document",
+      "value": "127,360 words"
+    }
+  ],
   "updated": "2026-11-21",
+  "brief": {
+    "problem": "Lattiq is a rich text editor where your document lives on your device first and merges with other people's later. Two people can type into the same paragraph while offline, so every copy has to converge on the same document without a server deciding who wins.",
+    "decisions": [
+      "Documents are Yjs CRDTs: every character carries a unique ID and the ID it follows, not a position, so concurrent edits merge identically on every device.",
+      "The CRDT itself persists to IndexedDB rather than a queue of outgoing edits, so offline work survives a reload and syncs by exchanging state vectors on reconnect.",
+      "Starting documents are written with one fixed client ID, so a seed applied by both the browser and the server is the same set of operations and merges into one copy, never two."
+    ],
+    "shipped": "The editor is live at lattiq.sammii.dev with public-domain books to edit, kept in your browser through reloads and offline use. End-to-end tests cover two-way sync with presence, offline edits merging after a reload, seeds appearing once and the room server rejecting forged tokens."
+  },
   "blocks": [
     {
       "type": "prose",
-      "heading": "The promise had to work",
-      "body": "Lattiq is an editor whose document lives on the device before it lives on a server. The release work restores the actual Lexical-to-Yjs binding, local persistence and collaboration, then checks the difficult paths: reload while offline, concurrent offline edits and reconnecting to a persisted room."
-    },
-    {
-      "type": "failure",
-      "heading": "A protocol error disguised as a bundling problem",
-      "what": "Collaboration had been removed after a lib0 decoder error, leaving a standalone editor without the promised sync.",
-      "why": "The server answered a heartbeat with a byte the client interpreted as an awareness message, then tried to decode a payload that was not there. The report reproduces this without a bundler.",
-      "fix": "Give heartbeat traffic its own message type, restore CollaborationPlugin inside LexicalCollaboration, and use Lexical’s own Yjs binding to build valid seeds."
+      "heading": "Your document lives here first",
+      "body": "Lattiq is a rich text editor, built on Lexical, where the document belongs to your device before it belongs to a server. You can open a public-domain book, edit it with the network off, close the tab, come back and carry on. When there is someone else in the room, their cursor and edits appear live, and any edits either of you made offline merge into the same document.\n\nThat promise rules out the usual architecture. If a server decides the order of edits, nobody can edit without it. Lattiq needs every copy of a document to be able to merge with every other copy, in any order, and always end up identical."
     },
     {
       "type": "decision",
-      "heading": "Persist the document, not an outgoing queue",
-      "context": "An in-memory offline buffer disappears on reload. A convincing offline demo must survive closing and reopening the page.",
+      "heading": "A CRDT, not operational transformation",
+      "context": "Two people insert text at the same point in the same paragraph, both offline. When they reconnect, both copies must converge on one document, and neither person's work can be lost.",
       "options": [
         {
-          "label": "Queue unsent messages in memory",
-          "detail": "Works only while the tab stays alive."
+          "label": "Operational transformation",
+          "detail": "What Google Docs uses. Every edit is a position, and a central server transforms concurrent edits against each other. It needs the server to be there, and the transformation rules get hard to prove as cases multiply."
         },
         {
-          "label": "Persist Yjs state in IndexedDB",
-          "detail": "Load local state and apply the seed after the binding is ready, then connect and exchange missing state using Yjs state vectors.",
+          "label": "A CRDT (Yjs)",
+          "detail": "The data structure itself is designed to merge from any direction and converge, with no server needed for correctness. It costs memory.",
           "chosen": true
         }
       ],
-      "outcome": "Offline edits survive reload. A browser and server applying the same deterministic seed retain one copy. Undo follows the collaborative document rather than treating remote changes as local history."
+      "outcome": "Documents are Yjs CRDTs. Yjs gives every character an ID made of a client ID and a clock, and records the ID of the character it was typed after, not its position. When two characters claim the same spot, every copy breaks the tie the same way, by comparing client IDs, so every copy reaches the same order without asking anyone. A deleted character stays behind as a tombstone, so an edit that arrives late, typed after something since deleted, still has somewhere to attach."
     },
     {
       "type": "prose",
-      "heading": "A bounded room server",
-      "body": "The room server validates document names and can require expiring, room-scoped HMAC tokens. Presence belongs to a socket and is removed when it leaves. Disk writes use a temporary file and rename. This is a single-instance design with anonymous per-tab identities, not a multi-tenant permissions system."
+      "heading": "Sync is two questions",
+      "body": "On connect, each side sends its **state vector**: a compact `{ clientID: clock }` summary of every operation it holds. The other side replies with only the operations that summary does not cover. After that, both stream updates as they happen.\n\nThis is what makes offline work cheap. Lattiq keeps no queue of edits waiting to be sent. When a client reconnects, the server's state vector shows exactly what the client has that the server lacks, and the reply carries it. The initial sync is diff-only in both directions, so a reader who already has a 127,360-word book downloads nothing."
+    },
+    {
+      "type": "decision",
+      "heading": "Persist the document, not an outbox",
+      "context": "An editor that works offline has to keep edits somewhere until it can send them. The obvious place is an in-memory queue of outgoing changes.",
+      "options": [
+        {
+          "label": "An in-memory queue of offline updates",
+          "detail": "Simple, and it works until the tab reloads, at which point every unsent edit is gone."
+        },
+        {
+          "label": "Persist the Yjs document itself to IndexedDB",
+          "detail": "Every edit lands in IndexedDB through y-indexeddb, and reconnecting uses the normal state vector exchange.",
+          "chosen": true
+        }
+      ],
+      "outcome": "Offline edits survive a reload and a closed laptop, because the document on disk is the source of truth on that device. The provider loads it from IndexedDB before it opens a socket, so the editor is useful before the network answers at all."
+    },
+    {
+      "type": "prose",
+      "heading": "The same book, applied twice, appears once",
+      "body": "Each document starts from a seed: a welcome page, or a book from Project Gutenberg. Seeds are generated ahead of time by running headless Lexical through its own Yjs binding, the same code path the browser uses, and committed as binary Yjs updates.\n\nThe interesting problem is that both the browser and the room server can apply a seed. Two copies of the same text would normally be two sets of operations, and a CRDT would faithfully keep both, giving you the book twice. So every seed is written with one fixed client ID. Applied anywhere, it is the same set of operations with the same IDs and clocks, and the CRDT keeps exactly one copy. It also makes \"has this seed been applied?\" a lookup rather than a flag."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`src/lib/seed/books.ts` and `src/lib/yjs/doc-session.ts`. Real clients get random 32-bit IDs, so a collision with 1 is not a concern.",
+      "code": "/**\n * Fixing it means each seed file is the same set of CRDT operations\n * wherever it is applied (browser, server, a second browser), so applying\n * it more than once changes nothing.\n */\nexport const SEED_CLIENT_ID = 1;\n\nasync function applySeed(doc: Y.Doc, docId: string): Promise<boolean> {\n  if (!SEEDED_DOC_IDS.has(docId)) return false;\n  if (doc.store.clients.has(SEED_CLIENT_ID)) return false;\n  if (doc.get(\"root\", Y.XmlText).length > 0) return false;\n\n  const res = await fetch(`/seed/${docId}.yjs`);\n  const update = new Uint8Array(await res.arrayBuffer());\n  Y.applyUpdate(doc, update, \"seed\");\n  return true;\n}"
+    },
+    {
+      "type": "prose",
+      "heading": "Staying connected without fighting the network",
+      "body": "The provider is custom rather than y-websocket, because it owns the whole local-first lifecycle: load from IndexedDB and apply the seed, then open the socket, exchange state vectors, and reconnect for as long as the tab is open.\n\nReconnection uses capped exponential backoff with jitter, from about half a second up to 30 seconds, so clients that dropped together do not all return in the same instant. It never gives up, because a local-first document is always worth syncing eventually. It also listens for the browser's online event, and a heartbeat closes a socket that has heard nothing for two and a half intervals, which catches connections that died without saying so.\n\n`connect()` is synchronous on purpose. Lexical calls it on mount and React StrictMode mounts twice in development. If it returned a promise, the first disconnect could close the socket opened by the second connect."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`collaboration-provider.ts`.",
+      "code": "private scheduleReconnect() {\n  if (!this.shouldConnect || this.reconnectTimer) return;\n  this.setStatus(\"offline\");\n  const base = Math.min(\n    (this.options.initialBackoff ?? 500) * 2 ** this.reconnectAttempts,\n    this.options.maxBackoff ?? 30_000\n  );\n  const delay = base * (0.5 + Math.random() * 0.5);\n  this.reconnectAttempts++;\n  this.reconnectTimer = setTimeout(() => {\n    this.reconnectTimer = null;\n    this.openSocket();\n  }, delay);\n}"
+    },
+    {
+      "type": "failure",
+      "heading": "One byte read as the wrong message",
+      "what": "About 15 seconds after connecting, the editor threw `Unexpected end of array` from lib0's decoder. It looked like a load-time bundling problem, and collaboration had once been switched off because of it.",
+      "why": "The heartbeat was a single byte, `[0]`, and the server answered `[1]`. Every frame's first number is its message type, and 1 means awareness (cursors and names). The client read the reply as an awareness message and tried to decode a payload from an empty buffer.",
+      "fix": "The heartbeat got its own message type, 4, which the server echoes. The wire now has four types, sync, awareness, a request for awareness, and ping, and nothing else shares a number."
+    },
+    {
+      "type": "prose",
+      "heading": "A room server with a small reach",
+      "body": "The room server relays updates and persists each room, and it is deliberately narrow. Room names must match `doc-` plus a lowercase slug, so nothing else ever reaches the filesystem. With a secret set, a connection needs a token signed by the app for that one room, valid for an hour. Rooms are written to a temporary file and renamed, so a crash mid-write cannot corrupt one, and dirty rooms are flushed on shutdown. Presence belongs to the socket that created it, so when someone leaves, their cursor leaves with them. Each room holds at most 50 people."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`src/lib/room-token.ts`. The comparison is constant-time, so a forged signature cannot be guessed one character at a time.",
+      "code": "export const ROOM_NAME_PATTERN = /^doc-[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;\n\nexport function verifyRoomToken(secret, room, token, now = Math.floor(Date.now() / 1000)) {\n  if (!token) return false;\n  const [expRaw, sig] = token.split(\".\");\n  const exp = Number(expRaw);\n  if (!Number.isInteger(exp) || exp < now || !sig) return false;\n  const expected = Buffer.from(sign(secret, room, exp));\n  const given = Buffer.from(sig);\n  return expected.length === given.length && timingSafeEqual(expected, given);\n}"
+    },
+    {
+      "type": "prose",
+      "heading": "Convergence, proved in a browser",
+      "body": "The claims above are each an end-to-end test against a production build. The one I trust most takes the server away while two people keep editing in different places, reloads one of them with the server still down to prove the edit came back from IndexedDB, then restores the server and checks that both converge on the same text. It then restarts the server and opens a brand-new browser profile, which has to load the merged document from the server's own copy."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "From `e2e/sync.spec.ts`.",
+      "code": "await server.stop();\nawait typeAt(a.page, \"end\", \" A adds this offline.\");\nawait typeAt(b.page, \"start\", \"B wrote this offline. \");\n\n// Reload A with the server still down: the edit comes back from IndexedDB.\nawait a.page.reload();\nawait expect.poll(() => editorText(a.page)).toContain(\"A adds this offline.\");\n\n// Bring the server back: both converge on both edits.\nawait server.start();\nconst expected = \"B wrote this offline. Agreed: ship on Friday. A adds this offline.\";\nawait expect.poll(() => editorText(a.page)).toBe(expected);\nawait expect.poll(() => editorText(b.page)).toBe(expected);"
     },
     {
       "type": "metrics",
@@ -71,14 +152,10 @@
       ]
     },
     {
-      "type": "prose",
-      "heading": "What those numbers establish",
-      "body": "The measurements use a production build and headless Chrome on an Apple M3, without network throttling. They measure the local code path. A hosted collaboration service will add network latency and needs a separate measurement. The browser tests cover two-way edits, presence removal, offline reload and convergence, seed deduplication, token rejection and console errors."
-    },
-    {
-      "type": "callout",
-      "tone": "note",
-      "body": "The public editor runs device-only for now: your document lives in your browser and survives reloads and going offline. Live collaboration is built and tested locally, and switches on once a long-lived room server with persistent disk is hosted."
+      "type": "tradeoff",
+      "heading": "What the design leaves out",
+      "gave": "Accounts, per-user permissions and a server that scales across machines. Identity is a name and colour per tab, and the room server is a single instance. Tombstones also mean a heavily edited document keeps growing.",
+      "got": "A small system whose guarantees can each be tested: documents converge, offline work survives, seeds appear once, and a connection only opens the room it was signed for. On the public site the editor runs device-only for now, and collaboration switches on once the room server is hosted."
     },
     {
       "type": "links",

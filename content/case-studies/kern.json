@@ -1,65 +1,177 @@
 {
   "title": "Type Lab",
-  "description": "From browsing a font to exporting a type system: pairing, variable axes, fluid scales and previews from shared inputs.",
-  "techStack": "Next.js, TypeScript, Variable Fonts, CSS, Design Tokens",
+  "description": "A type system workbench: a resilient Google Fonts catalogue, pairing with stated reasons, a fluid scale that rounds once, and CSS, Tailwind and DTCG exports generated from the same state as the previews.",
+  "techStack": "Next.js, TypeScript, Variable Fonts, CSS, Design Tokens, Vitest, Playwright",
   "role": "Solo: design, engineering and product",
+  "started": "Mar 2026",
   "status": "Live at kern.sammii.dev",
-  "updated": "2026-11-21",
+  "facts": [
+    {
+      "label": "Catalogue sources",
+      "value": "Live metadata, official API, 1,840-family snapshot"
+    },
+    {
+      "label": "Export formats",
+      "value": "CSS, Tailwind v4, DTCG tokens, font link"
+    }
+  ],
+  "updated": "2026-11-29",
+  "brief": {
+    "problem": "Kern began as a specimen for six hard-coded variable fonts, one of which never rendered. Choosing a face is only the start: it still has to be paired, sized across viewports and written out as code that sets the same type the preview showed.",
+    "decisions": [
+      "The catalogue chains the keyless Google Fonts metadata endpoint, the official API and a bundled snapshot, and answers with the snapshot after a 2.5 second patience window while the live fetch finishes into the cache.",
+      "Previews and every export read one URL-encoded state and one scale function, which keeps full precision until a single rounding step in the formatters.",
+      "Fluid steps export as pairs of valid DTCG typography tokens, one per viewport end, with the clamp() carried in a namespaced extension rather than faked as a dimension."
+    ],
+    "shipped": "Type Lab is live at kern.sammii.dev: routes to browse, pair, scale, tune axes, view a specimen and export CSS, Tailwind v4, DTCG tokens or a font link, backed by 60 unit tests and Playwright smoke tests."
+  },
   "blocks": [
     {
       "type": "prose",
       "heading": "A typography decision needs somewhere to go",
-      "body": "Kern began as a variable-font explorer. Type Lab extends the workflow: browse the catalogue, choose heading, body and mono roles, compare them in interface previews, tune a fluid scale and export the result. The output matters as much as the specimen."
+      "body": "Kern started in March as a specimen page for six variable fonts I had hard-coded into `lib/fonts.ts`: Inter, Fraunces, Recursive, Roboto Flex, Playfair Display and Source Serif 4. One of the six never rendered. Fraunces pointed at a `--font-fraunces` variable that nothing defined, and its `@font-face` declared a woff2 file as `format(\"truetype\")`.\n\nA hand-kept list goes stale, and a specimen is a dead end: once I had chosen a face I still had to pair it, size it and write the CSS by hand. In November I rebuilt Kern as Type Lab around live Google Fonts data, with routes to browse, pair heading, body and mono roles, build a fluid scale, tune axes, view a specimen and export. Most of the engineering sits behind the export."
     },
     {
       "type": "decision",
-      "heading": "Make the catalogue resilient",
-      "context": "The catalogue should refresh without requiring every visitor to wait for an upstream service.",
+      "heading": "Where the catalogue comes from",
+      "context": "Browsing only works if the list of families is complete and true to each font. The March version proved a hand-written list is neither. The live data, though, comes from an undocumented endpoint I do not control.",
       "options": [
         {
-          "label": "Only serve a live catalogue",
-          "detail": "Fresh data, but a slow or changed upstream response blocks the first useful screen."
+          "label": "Keep a curated list in the repo",
+          "detail": "Fast and predictable, but every axis range is typed by hand and the list falls behind Google Fonts the day it ships."
         },
         {
-          "label": "Live metadata with a bundled fallback",
-          "detail": "Try the keyless Google Fonts metadata endpoint, then the official API when configured, then a bundled snapshot. A short patience window lets the page return the snapshot while refresh continues.",
+          "label": "Use the official Developer API alone",
+          "detail": "Documented, but it needs a key, has no popularity number, no axis registry and no axis defaults."
+        },
+        {
+          "label": "Chain three sources and normalise them into one shape",
+          "detail": "Try the keyless `fonts.google.com/metadata/fonts` endpoint, then the Developer API if a key is in the server environment, then a bundled snapshot built by the same slimming code.",
           "chosen": true
         }
       ],
-      "outcome": "Source selection is explicit in lib/catalogue/fetch.ts. The snapshot can also be rebuilt deliberately, rather than relying on a hand-maintained font list."
+      "outcome": "`lib/catalogue/slim.ts` turns both upstream shapes into one small `Catalogue` type. The snapshot is not hand-maintained either: `scripts/build-snapshot.ts` runs the live response through the same `slimMetadata`. Every response names its source, down to an `X-Catalogue-Source` header."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "export async function getCatalogue(patienceMs = 2500): Promise<Catalogue> {\n  if (process.env.KERN_FONTS_SOURCE === \"snapshot\") return bundled;\n  if (memo && Date.now() - memo.at < TTL_MS) return memo.catalogue;\n  const timeout = new Promise<null>((r) => setTimeout(() => r(null), patienceMs));\n  return (await Promise.race([refresh(), timeout])) ?? bundled;\n}\n\nfunction refresh(): Promise<Catalogue> {\n  inflight ??= (async () => {\n    const catalogue = (await tryMetadata()) ?? (await tryDeveloperApi()) ?? bundled;\n    if (catalogue !== bundled) memo = { at: Date.now(), catalogue };\n    inflight = null;\n    return catalogue;\n  })();\n  return inflight;\n}",
+      "caption": "`lib/catalogue/fetch.ts`, reordered so the entry point comes first. Each source returns `null` on failure, so the chain is a run of `??`. One refresh is shared by every request that arrives while it is running."
+    },
+    {
+      "type": "prose",
+      "heading": "Trusting a response I do not control",
+      "body": "The metadata endpoint needs no key, but it is about 2.7MB and sent `no-store`, which is over Next's 2MB fetch-cache limit. So the raw response is never cached. Only the slimmed copy is, in memory for 24 hours and at the CDN through the route's `Cache-Control` header. The slimmed catalogue is about 300KB.\n\nAn upstream shape change could still parse to almost nothing, so `tryMetadata` throws if fewer than 500 families survive and the chain moves on. `cleanAxes` accepts either upstream's range fields, drops any axis whose minimum is not below its maximum and clamps every default into range. The Developer API has no axis registry, so names, slider steps and defaults come from the snapshot's. Fraunces now arrives with `SOFT`, `WONK`, `opsz` and `wght` at their real ranges, and its sliders are generated from that."
+    },
+    {
+      "type": "failure",
+      "heading": "The first visitor waited, and a stopgap could stick for a day",
+      "what": "The first version of `/api/fonts` awaited the whole chain before answering, behind Next's incremental static regeneration with `revalidate = 86400`. In the worst case that was two 8 second timeouts in sequence before the snapshot could answer.",
+      "why": "A cold upstream fetch of a 2.7MB response can take several seconds, and nothing let the route answer before the chain finished. Worse, ISR caches whatever the route returns. A snapshot served during an upstream outage would have been frozen in as the catalogue for a day, even after the live source recovered.",
+      "fix": "`getCatalogue` now races the refresh against a 2.5 second patience window. If the window wins, the visitor gets the snapshot and the live fetch finishes into the in-memory cache for the next request. The route became `force-dynamic` with caching in `Cache-Control`, and a snapshot answer gets `s-maxage=60` instead of a day."
+    },
+    {
+      "type": "prose",
+      "heading": "A scale that rounds once",
+      "body": "The fluid scale follows Utopia's maths: each end of the viewport range has its own base and ratio, by default 17px with a ratio of 1.2 at 360px, and 20px with 1.25 at 1240px. Each step is `base × ratio^n` at both ends, and the browser interpolates a straight line between them with `clamp()`.\n\nEvery number stays at full precision through the maths and is rounded once, in the formatters at the bottom of `lib/scale.ts`, so rounding error cannot compound between steps. A small step can legitimately shrink as the viewport grows, when the large-screen ratio is wider than the small-screen one. `clampFor` orders its bounds so the expression stays valid either way, and flips the sign of the viewport term."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "export function generateScale(config: ScaleConfig): Step[] {\n  const { minViewport, maxViewport, minBase, maxBase, minRatio, maxRatio } = config;\n  const span = maxViewport - minViewport;\n  const steps: Step[] = [];\n  for (let i = -config.stepsDown; i <= config.stepsUp; i++) {\n    const min = minBase * Math.pow(minRatio, i);\n    const max = maxBase * Math.pow(maxRatio, i);\n    const slope = span === 0 ? 0 : (max - min) / span;\n    const intercept = min - slope * minViewport;\n    // …\n  }\n  return steps;\n}\n\nexport function clampFor(step: Step, unit: \"vw\" | \"cqi\" = \"vw\", rootPx = 16): string {\n  const lo = Math.min(step.min, step.max) / rootPx;\n  const hi = Math.max(step.min, step.max) / rootPx;\n  const intercept = step.intercept / rootPx;\n  const fluid = step.slope * 100;\n  const sign = fluid < 0 ? \"-\" : \"+\";\n  return `clamp(${round(lo)}rem, ${round(intercept)}rem ${sign} ${round(Math.abs(fluid))}${unit}, ${round(hi)}rem)`;\n}",
+      "caption": "`lib/scale.ts`, trimmed. `round` is only ever called here, in the output formatters."
+    },
+    {
+      "type": "prose",
+      "heading": null,
+      "body": "Leading and tracking come from the same steps. Leading is the font size plus a fixed gap of half the base, so body text lands on 1.5 and large display steps approach 1. Tracking tightens by 0.02em per doubling above the base, held within ±0.03em. `opsz` is left to `font-optical-sizing: auto`, so it follows each step's rendered size."
+    },
+    {
+      "type": "decision",
+      "heading": "One system behind the previews and the exports",
+      "context": "A good-looking preview is misleading if the copied CSS sets different type, and with three export formats and several previews the easy route was maths per surface.",
+      "options": [
+        {
+          "label": "Calculate each export and preview independently",
+          "detail": "Quick to start, but CSS, Tailwind, tokens and previews each carry their own maths and drift apart one fix at a time."
+        },
+        {
+          "label": "One state, one scale function, many formatters",
+          "detail": "The lab state, the catalogue entries for the three roles and any measured fallbacks go into every export; previews render the same steps through the same `clampFor`.",
+          "chosen": true
+        }
+      ],
+      "outcome": "The whole system lives in the query string (`lib/lab-state.ts`), so any URL reproduces it exactly. Previews call `clampFor` with `cqi`, so type responds to the preview frame's width; exports call it with `vw`. `lib/export.ts` turns the same input into CSS, a Tailwind v4 `@theme`, DTCG tokens and the font `<link>`, and the in-app loader builds css2 URLs with the same functions."
+    },
+    {
+      "type": "prose",
+      "heading": "Tokens for a value DTCG cannot hold",
+      "body": "DTCG has no fluid dimension, and its dimensions are px or rem only, so neither a `clamp()` nor em tracking fits. A clamp string in `$value` would not be a valid DTCG token at all. Instead each step becomes a pair of real typography tokens, one per viewport end, with the clamp carried in a namespaced extension."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "typography[stepName(step.step)] = {\n  $description: `Step ${step.step}: ${round(step.min, 2)}px at ${state.scale.minViewport}px to ${round(step.max, 2)}px at ${state.scale.maxViewport}px`,\n  $extensions: {\n    [ext]: { clamp: clampFor(step), tracking: trackingValue(step) },\n  },\n  min: end(step.min),\n  max: end(step.max),\n};",
+      "caption": "From `exportDtcg` in `lib/export.ts`, where `ext` is `dev.sammii.kern`. Inside `end()`, letter spacing is resolved from em to px at that size, and heading steps also record the `opsz` the face will use at each end."
+    },
+    {
+      "type": "tradeoff",
+      "heading": "Honest tokens over convenient ones",
+      "gave": "A single fluid token per step. Tools that only read standard DTCG see two fixed sizes, and anyone who wants the interpolation has to implement it or read the extension.",
+      "got": "Every token is valid DTCG on its own terms, and nothing about the fluid behaviour is lost: the clamp, the em tracking and the optical size all travel under the one `dev.sammii.kern` extension namespace."
     },
     {
       "type": "prose",
       "heading": "Pairing with reasons",
-      "body": "Suggestions combine category contrast, curated pairings and font measurements where available. Each suggestion carries its reasons. They are typography heuristics, not a model predicting which pairing will perform best. Variable axes use each font’s actual range rather than assuming every family exposes the same controls."
+      "body": "Suggestions are typography heuristics, not a model, and every one carries its reasons. `suggest` scores a candidate against the face already chosen for the other role. Category contrast does most of the work: a serif heading over a sans body scores 1, a serif over a serif 0.25. Twelve hand-picked pairings add a bonus, shared superfamilies count, and a body earns points for a 400 to 700 weight range, true italics and a generous measured x-height."
     },
     {
-      "type": "decision",
-      "heading": "One system behind the previews and exports",
-      "context": "A good-looking preview is misleading if copying the output produces different typography.",
-      "options": [
-        {
-          "label": "Calculate each export independently",
-          "detail": "Easy to start, but the preview, CSS and token output can drift."
-        },
-        {
-          "label": "Generate from shared role and scale inputs",
-          "detail": "Use the same heading, body and mono state, catalogue entries and scale steps for CSS, Tailwind and token exports.",
-          "chosen": true
-        }
-      ],
-      "outcome": "Scale arithmetic keeps full precision until formatting. Both ends of the viewport range define the fluid interpolation. Interface previews make the pairing reviewable in context."
-    },
-    {
-      "type": "tradeoff",
-      "heading": "Be explicit about fluid tokens",
-      "gave": "A fluid clamp() value cannot be represented as a single standard DTCG dimension.",
-      "got": "Each scale step exports minimum and maximum typography tokens. A namespaced extension carries the clamp() expression for tools that understand it; consumers still need to implement the interpolation."
+      "type": "code",
+      "lang": "ts",
+      "code": "const contrast = contrastScore(heading, body);\nscore += contrast * 2;\nif (contrast >= 0.85) {\n  reasons.push(\n    `${cap(CATEGORY_LABEL[heading.category])} heading over ${CATEGORY_LABEL[body.category]} body: clear contrast`\n  );\n}\n// …\nconst x = xHeights[family.family];\nif (x) {\n  if (x >= 0.5) {\n    score += 0.5;\n    reasons.push(`Generous x-height (${x.toFixed(2)}em) for reading sizes`);\n  } else if (x < 0.44) score -= 0.4;\n}",
+      "caption": "From `suggest` in `lib/pairing.ts`. A score only moves alongside a sentence that explains it to the person choosing."
     },
     {
       "type": "prose",
-      "heading": "A route for each part of the job",
-      "body": "The root is now the font browser. Pairing, the scale and export each have their own route, and the traditional specimen lives at /specimen. Behind them sit four small modules (scale, export, pairing and the catalogue fetch) so every view and every export reads from the same state."
+      "heading": "Measuring instead of assuming",
+      "body": "The x-heights are measured, not looked up. Pairing first ranks the 600 most popular families without metrics, measures a shortlist of 24 from tiny x-and-H subsets, then re-ranks to six. `lib/metrics.ts` reads x-height, cap height, ascent, descent and a letter-frequency-weighted average width from canvas, at the size each role is used, because canvas applies optical sizing too.\n\nThe measurements feed the export. Size-matched fallbacks follow the approach next/font and Capsize use: scale a local font such as Arial so its average width matches the web font, then override ascent and descent so line boxes keep their height while the real font loads. And a mono scale sets inline code at the body's x-height.\n\nThumbnails load as they near the viewport, six at a time, as `text=` subsets registered under an alias through the FontFace API, so a static subset never shadows the variable face."
+    },
+    {
+      "type": "prose",
+      "heading": "What the tests hold",
+      "body": "There are 60 Vitest unit tests on main, plus Playwright smoke and motion tests. The scale tests check that steps keep full precision, that each `clamp()` reproduces the exact sizes at both viewport ends when evaluated, and that bounds stay ordered when a step shrinks. The bundled snapshot itself is tested to stay usable, and every curated pairing is checked against it, so a family Google retires fails a test rather than a suggestion."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "it(\"keeps clamp() bounds ordered when a step shrinks as the viewport grows\", () => {\n  // A wider ratio on large screens pushes the steps below the base down as the viewport grows.\n  const [s] = generateScale({ ...config, minBase: 16, maxBase: 16, minRatio: 1.1, maxRatio: 1.25, stepsDown: 2 });\n  expect(s.min).toBeGreaterThan(s.max);\n  const clamp = clampFor(s);\n  expect(clamp).toMatch(/ - /);\n  expect(evaluate(clamp, config.minViewport)).toBeCloseTo(s.min, 2);\n  expect(evaluate(clamp, config.maxViewport)).toBeCloseTo(s.max, 2);\n});",
+      "caption": "From `tests/unit/scale.test.ts`. `evaluate` parses the generated `clamp()` string and computes it at a viewport width, so the test checks the CSS a user would copy, not the internal numbers."
+    },
+    {
+      "type": "metrics",
+      "heading": "The bundled catalogue",
+      "items": [
+        {
+          "label": "Latin families",
+          "value": "1,840",
+          "source": "data/fonts-snapshot.json, generated 20 November 2026"
+        },
+        {
+          "label": "Families with variable axes",
+          "value": "512",
+          "source": "data/fonts-snapshot.json"
+        },
+        {
+          "label": "Registered axes",
+          "value": "56",
+          "source": "axisRegistry in data/fonts-snapshot.json"
+        },
+        {
+          "label": "Unit tests",
+          "value": "60",
+          "source": "tests/unit on main; also recorded in docs/quality/type-lab-20261120.md"
+        }
+      ]
     },
     {
       "type": "links",

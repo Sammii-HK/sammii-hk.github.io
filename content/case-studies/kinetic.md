@@ -1,7 +1,22 @@
 ---
-title: "Kinetic"
-description: "Twenty-five Framer Motion studies in springs, drag, SVG morphing and scroll, each one small enough to read and most of them playable from the keyboard"
-techStack: "Next.js, React, TypeScript, Framer Motion, Tailwind CSS"
+title: Kinetic
+description: 'Twenty-five Framer Motion studies in springs, drag, SVG morphing and scroll, each one small enough to read and most of them playable from the keyboard'
+techStack: 'Next.js, React, TypeScript, Framer Motion, Tailwind CSS'
+role: 'Solo: design and engineering'
+status: Live at kinetic.sammii.dev
+facts:
+  - label: Studies
+    value: '25'
+  - label: Demos mount
+    value: 200px before they scroll into view
+brief:
+  problem: 'I wanted one place to work out how a movement should feel before it goes near a product. Twenty-five live animations on one page is a lot for a browser, and each study needed to stay small enough to read in a minute.'
+  decisions:
+    - 'Each card mounts its demo only when you get within 200px of it, and keeps it mounted, so scrolling back never resets a spring mid-tune.'
+    - 'The countdown ring moved from a spring to elapsed time, because a spring''s timing comes from its stiffness and damping, not the chosen duration.'
+    - 'The dock works out each icon''s centre from its index instead of measuring the icon it is scaling, which removed the jitter.'
+  shipped: 'A filterable gallery of springs, drag, SVG morphing, scroll and timing studies that follows the system colour scheme and offers a reduce movement switch.'
+started: Mar 2026
 ---
 
 ## Why a motion workshop

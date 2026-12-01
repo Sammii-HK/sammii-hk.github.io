@@ -72,16 +72,40 @@ export type StructuredCaseStudy = {
   techStack: string;
   /** What Sammii did, e.g. "Solo: design, engineering and product". */
   role?: string;
-  /** e.g. "Mar 2026 – now". */
+  /** e.g. "Mar 2026 – now". Superseded by `started`; kept for older files. */
   period?: string;
+  /** Month of the first commit, e.g. "Mar 2026". */
+  started?: string;
   /** e.g. "Live on the App Store", "Beta", "Archived". */
   status?: string;
   /** Short facts shown beside the hero: packs shipped, users, platforms. */
   facts?: Array<{ label: string; value: string }>;
   /** ISO date this study was last brought up to date. Studies age; this says how much. */
   updated: string;
+  /** The 30-second read at the top of the study. */
+  brief?: CaseStudyBrief;
   blocks: Block[];
 };
+
+/** The 30-second read: what the problem was, the decisions that mattered, what shipped. */
+export type CaseStudyBrief = {
+  problem: string;
+  decisions: string[];
+  shipped: string;
+};
+
+/** Validate a brief wherever it comes from (JSON study or Markdown front matter). */
+export function validateBrief(value: unknown, at: string): string[] {
+  const errors: string[] = [];
+  if (value === undefined) return errors;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return [`${at}: must be an object`];
+  const b = value as Record<string, unknown>;
+  if (typeof b.problem !== "string" || !b.problem.trim()) errors.push(`${at}.problem: required`);
+  if (typeof b.shipped !== "string" || !b.shipped.trim()) errors.push(`${at}.shipped: required`);
+  if (!Array.isArray(b.decisions) || b.decisions.length < 2 || b.decisions.length > 4 || !b.decisions.every((d) => typeof d === "string" && d.trim()))
+    errors.push(`${at}.decisions: two to four short strings`);
+  return errors;
+}
 
 const isString = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 const isArray = (v: unknown): v is unknown[] => Array.isArray(v);
@@ -128,6 +152,7 @@ export function validateCaseStudy(value: unknown, slug: string): string[] {
       if (!isObject(f) || !isString(f.label) || !isString(f.value)) errors.push(`${slug}.facts[${i}]: needs label and value`);
     });
   }
+  errors.push(...validateBrief(value.brief, `${slug}.brief`));
   if (!isArray(value.blocks) || value.blocks.length === 0) {
     errors.push(`${slug}.blocks: needs at least one block`);
     return errors;

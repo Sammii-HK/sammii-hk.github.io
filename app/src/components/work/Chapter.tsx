@@ -49,7 +49,7 @@ function kicker(chapter: ChapterModel): string {
   return `${kind} · ${stack}`;
 }
 
-function ChapterInner({ chapter, lens }: { chapter: ChapterModel; lens: Lens }) {
+function ChapterInner({ chapter, lens, facts }: { chapter: ChapterModel; lens: Lens; facts?: Array<{ label: string; value: string }> }) {
   const { project, index, layout, summary, emphasis, href, liveUrl } = chapter;
   const Visual = VISUALS[project.id] ?? (({ image, title, priority }: VisualProps) => <Screenshot image={image} title={title} priority={priority} />);
   const image = getImagePath(project.id);
@@ -69,6 +69,16 @@ function ChapterInner({ chapter, lens }: { chapter: ChapterModel; lens: Lens }) 
       </div>
       <div className="chapter-body">
         <p className="chapter-summary">{summary}</p>
+        {facts && facts.length > 0 && (
+          <dl className="chapter-facts">
+            {facts.map((f) => (
+              <div key={f.label}>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         {emphasis.length > 0 && (
           <ul className="chapter-emphasis" aria-label="Notable">
             {emphasis.map((e) => (

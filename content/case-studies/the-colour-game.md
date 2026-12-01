@@ -1,7 +1,22 @@
 ---
-title: "The CSS Color Game"
-description: "Daily colour recognition game with email delivery and social sharing"
-techStack: "Next.js, Vercel Edge Middleware, React Email, Resend"
+title: The CSS Color Game
+description: Daily colour recognition game with email delivery and social sharing
+techStack: 'Next.js, Vercel Edge Middleware, React Email, Resend'
+facts:
+  - label: Hue gap between options
+    value: 'About 60° on easy days, 15° on hard'
+  - label: Choices per day
+    value: '1 target, 3 distractors'
+brief:
+  problem: 'Most developers cannot look at a hex value and know the colour. That intuition comes from repetition, so the game needed a challenge that genuinely tests you, a reason to come back the next day, and a reason to spread.'
+  decisions:
+    - 'Each day''s colours come from a generator seeded by the date, so every player gets the same challenge and the leaderboard means something.'
+    - 'Options vary only in hue, with lightness and saturation kept similar, so hue is the one thing being tested.'
+    - 'Share URLs carry a hash unique to each result, so platforms that cache OG images still show each player''s own score.'
+  shipped: 'A daily colour recognition game with cookie-based streaks, a server-side leaderboard, a daily email and per-result share images.'
+role: 'Solo: design and engineering'
+status: Live at thecolorgame.uk
+started: Mar 2025
 ---
 
 ## The problem

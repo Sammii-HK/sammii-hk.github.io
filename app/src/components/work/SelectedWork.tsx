@@ -15,7 +15,7 @@ import { ArrowRight } from "lucide-react";
  * same DOM node travelling to its new slot (useFlipOrder) with its content
  * swapping from chapter to reference or back.
  */
-export const SelectedWork = () => {
+export const SelectedWork = ({ facts = {} }: { facts?: Record<string, Array<{ label: string; value: string }>> }) => {
   const { committed } = useLens();
   const model = useMemo(() => selectedWorkModel(committed), [committed]);
   const listRef = useRef<HTMLDivElement>(null);
@@ -29,7 +29,7 @@ export const SelectedWork = () => {
       <div ref={listRef} className="work-list">
         {model.chapters.map((c) => (
           <div key={c.project.id} data-flip={c.project.id} className="work-item" data-tier="featured">
-            <Chapter key={`chapter-${c.project.id}`} chapter={c} lens={committed} />
+            <Chapter key={`chapter-${c.project.id}`} chapter={c} lens={committed} facts={facts[c.project.id]} />
           </div>
         ))}
         <ol className="references" aria-label="Supporting work">

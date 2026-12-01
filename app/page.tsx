@@ -1,4 +1,17 @@
 import { HomeShell, Hero, SelectedWork, LabsPortal, About, Experience, Contact } from "./src/components/home";
+import { projects } from "./common/data/projects";
+import { getCaseStudyBySlug } from "./lib/case-studies";
+
+/** Each homepage project's two case study figures, read at build time. */
+function chapterFacts(): Record<string, Array<{ label: string; value: string }>> {
+  const out: Record<string, Array<{ label: string; value: string }>> = {};
+  for (const p of projects) {
+    if (p.home !== "home" || !p.caseStudy) continue;
+    const facts = getCaseStudyBySlug(p.caseStudy)?.glance.facts;
+    if (facts?.length) out[p.id] = facts;
+  }
+  return out;
+}
 
 // safeJsonLd escapes </> and & so they cannot break out of a <script> tag
 function safeJsonLd(obj: unknown): string {
@@ -40,7 +53,7 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: websiteLd }} />
       <HomeShell>
         <Hero />
-        <SelectedWork />
+        <SelectedWork facts={chapterFacts()} />
         <LabsPortal />
         <About />
         <Experience />

@@ -1,7 +1,22 @@
 ---
-title: "Glint"
-description: "An analytics prototype that collects in Next.js middleware, stores through one ingestion route into Postgres, runs on simulated traffic from a Cloudflare Worker and reads stored data first, with a labelled demo dataset as the fallback"
-techStack: "Next.js, TypeScript, Prisma, PostgreSQL, Recharts, Cloudflare Workers"
+title: Glint
+description: 'An analytics prototype that collects in Next.js middleware, stores through one ingestion route into Postgres, runs on simulated traffic from a Cloudflare Worker and reads stored data first, with a labelled demo dataset as the fallback'
+techStack: 'Next.js, TypeScript, Prisma, PostgreSQL, Recharts, Cloudflare Workers'
+role: 'Solo: design and engineering'
+status: Live at glint-dun.vercel.app
+facts:
+  - label: Simulated traffic
+    value: 3 visits every 10 minutes
+  - label: Dashboard panels
+    value: '8'
+brief:
+  problem: 'I wanted to see what analytics looks like when the browser does nothing: the server notes what it can see in the headers and writes it to a Postgres table I own. With no real audience, the dashboard also had to be honest that its traffic is simulated.'
+  decisions:
+    - 'Collection happens in Next.js middleware that posts to one ingestion route without awaiting it, so analytics never slows a page.'
+    - 'A Cloudflare Worker sends made-up visits on a cron, one request at a time and reading each response body to avoid deadlocks.'
+    - 'The dashboard reads stored data first, falls back to a labelled demo dataset only when nothing comes back, and always shows a provenance banner.'
+  shipped: 'An analytics prototype that collects in middleware, stores through one route into Postgres, and draws visits, sources, locations, devices and browsers with Recharts, with a data table beneath every chart and both colour schemes.'
+started: Feb 2025
 ---
 
 ## The idea

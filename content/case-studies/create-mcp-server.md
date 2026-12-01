@@ -1,7 +1,22 @@
 ---
-title: "create-mcp-server"
-description: "An npx scaffolder that writes a strict TypeScript MCP server with the SDK, Zod inputs, a stdio transport and only the example tools you pick, and that is careful on someone else's machine"
-techStack: "Node.js, TypeScript, tsup, prompts, MCP SDK, Zod"
+title: create-mcp-server
+description: 'An npx scaffolder that writes a strict TypeScript MCP server with the SDK, Zod inputs, a stdio transport and only the example tools you pick, and that is careful on someone else''s machine'
+techStack: 'Node.js, TypeScript, tsup, prompts, MCP SDK, Zod'
+role: 'Solo: engineering'
+status: Published on npm as init-mcp-server
+facts:
+  - label: Tests
+    value: '7, run against the built output'
+  - label: Generator size
+    value: Around 600 lines
+brief:
+  problem: 'Every new MCP server starts with the same TypeScript, SDK, Zod and stdio setup, usually copied from the last project. A scaffolder that writes it has to work on a stranger''s machine, where bad names, failed installs and the wrong package manager are all real.'
+  decisions:
+    - 'The positional name and the prompt share one validation function, and the target directory must resolve inside the current folder.'
+    - 'Templates are functions that import and register only the example tools you pick, and user text is serialised with JSON.stringify rather than pasted in.'
+    - 'The package manager follows whatever launched the CLI, and a failed install keeps the files and says how to continue.'
+  shipped: 'An npx scaffolder that writes a strict TypeScript MCP server with the SDK, Zod inputs, a stdio transport and the example tools you choose, then prints the config snippet for Claude Code.'
+started: Mar 2026
 ---
 
 ## The problem

@@ -1,74 +1,155 @@
 {
   "title": "Moth",
-  "description": "A growing world built from possibilities and probabilities, where a kitten forms mistaken beliefs, follows interests, learns skills and changes the place she lives.",
-  "techStack": "TypeScript, Three.js, Ollama, Zod, Local persistence",
+  "description": "A persistent world built from possibilities and probabilities, where a kitten forms beliefs that can be wrong, follows interests, practises skills and changes the place she lives.",
+  "techStack": "TypeScript, Three.js, Ollama, Zod, Vitest, JSONL persistence",
   "role": "Solo: design, engineering and product",
-  "status": "Live world; agent implementation and recorded demo inspected locally",
-  "updated": "2026-11-20",
+  "started": "Sep 2026",
+  "status": "Live at moth.sammii.dev",
+  "facts": [
+    {
+      "label": "World mechanics",
+      "value": "Beliefs, interests, skills, ideas and works"
+    },
+    {
+      "label": "Live model",
+      "value": "One local Bonsai 2 4B"
+    }
+  ],
+  "updated": "2026-12-01",
+  "brief": {
+    "problem": "Moth is a kitten in a world with no script. Her world supplies possibilities and probabilities, and everything that happens changes what she might do next. The hard part was letting small local models take part without their prose overwriting the simulation, stalling it, or going public unchecked.",
+    "decisions": [
+      "Beliefs live apart from the append-only ledger: drafted from the conditions present with a 60/40 lean to the true cause, then confirmed, shaken, worn down or forgotten by later evidence, and fed into her choices as a weighted favour.",
+      "The model only picks from a menu the utility scorer builds; an off-menu id, malformed JSON, a throw or a timeout becomes null, and the scorer's own pick stands.",
+      "Interests, skills and ideas change only through ledger events with daily caps, so every change traces to something she did, and skill feeds back into how her works grow and fail."
+    ],
+    "shipped": "Her world is live at moth.sammii.dev, run by a keeper with an atomic snapshot, an append-only ledger and determinism tests across wake cadences. What she believes, what interests her, the skills she practises and the things she builds persist and shape what she does next."
+  },
   "blocks": [
     {
       "type": "prose",
       "heading": "Possibilities, probabilities and a kitten",
-      "body": "Moth has no prescribed ending to reach. Her world supplies possibilities, conditions and probabilities. What happens leaves a history, and that history changes what she might do next. She can become interested in something, form an assumption that is right or wrong, draw it, practise a skill, make an unexpected object or begin a project that wanders somewhere else.\n\nThe technical distinction matters: seeded randomness makes the simulation reproducible for inspection. It does not mean a story has been written for her to perform. The implementation defines what is possible and how likely it is; her particular history emerges from the encounters and choices along the way."
+      "body": "Moth is a black kitten in a small persistent world, and nobody controls her. There is no ending to reach. The world supplies possibilities, conditions and probabilities; what happens leaves a history, and the history changes what she might do next. She can get interested in something, believe something wrong, practise a skill or start a project that wanders off.\n\nThe repository keeps the roles apart: a pure TypeScript simulation in `packages/core`, an always-on keeper that advances and remembers it, and a Three.js window. In the README's words, the model is intention, the simulation is reality and persistence is memory."
     },
     {
       "type": "prose",
-      "heading": "She can be wrong about her own world",
-      "body": "Beliefs are separate from the objective event record. When something unusual happens, she may attribute it to the actual cause or to another condition she noticed at the same time. A belief then changes what she favours doing. Further experience can strengthen it, shake it or leave it to fade. A mistaken assumption has consequences for her behaviour rather than existing only as a line of generated prose. This mechanism lives in cat/beliefs.ts."
+      "heading": "One clock, two deciders",
+      "body": "`advance()` is a discrete-event loop. Twenty systems (weather, wear, creatures, works, a daily quiet hour) each say when they are next due, Moth has her own due time, and the earliest runs with the sky of that instant. Live running and catching up after downtime are the same path, capped at 14 days.\n\nWhen Moth is due, a utility scorer ranks her options: drive relief times disposition times favours, plus preference, habit and novelty, minus path cost, plus noise. Usually that pick simply runs. Only at a decision point (a high drive, something new, or 20 minutes since the last ask) is the choice parked for the model."
     },
     {
-      "type": "prose",
-      "heading": "Interest becomes practice",
-      "body": "Interests grow from things she has done, encountered, researched or been given. They can branch into related subjects and lose strength when neglected. They affect what she searches for, draws and starts making. Practice is recorded in a medium: it changes her ability and what she can attempt later. A drawing records its subject, the reason she chose it and her ability when she made it. Her hand can notice a problem and have something specific to work on next."
-    },
-    {
-      "type": "prose",
-      "heading": "Her world keeps the things she changes",
-      "body": "Moth is not limited to describing a world that stays the same. She can choose a place for a work, collect useful materials and build it over time. A den can make a place soft and hidden. A garden grows and needs tending. A mobile rings in the wind; a ramp can open a route. Weather and creatures can damage the work, giving her something to mend.\n\nThose are implemented possibilities, not a claim that every living world has already produced them. The works engine uses authored kinds and material requirements, while the choices, timing, setbacks and place in her history are not a fixed narrative. Finished and unfinished things persist as part of the world. They change what she can encounter and choose next."
-    },
-    {
-      "type": "prose",
-      "heading": "An idea does not dictate its result",
-      "body": "The open-ended project layer holds a subject and what drew her to it. It records the things she actually does around that subject, rather than prescribing a sequence of scenes. A project can change medium, fail, rest or be abandoned. The more concrete works layer has material stages, but the wider project need not finish as the object its original idea suggested. Skills, interests and the world feed each other: doing something leaves her different, and can leave the place different too."
+      "type": "code",
+      "lang": "ts",
+      "code": "if (ctx.resolve === 'defer' && interesting) {\n  // Her top eight plus a handful of the rest, so an off-piste whim is usually on the table.\n  const rest = options.slice(8);\n  const extra: typeof options = [];\n  while (extra.length < 6 && rest.length > 0) extra.push(rest.splice(rng.int(rest.length), 1)[0]!);\n  cat.pending = { at: now, options: [...options.slice(0, 8), ...extra], utilityPick: pick.id };\n  return;\n}\n\n// resolveDecision(): the keeper calls this with the model's answer, or null\nlet opt = choice ? pending.options.find((o) => o.id === choice.option) : undefined;\nconst chosenBy = opt ? 'model' : 'utility';\nopt ??= pending.options.find((o) => o.id === pending.utilityPick) ?? pending.options[0];",
+      "caption": "`packages/core/src/sim/systems/moth.ts`, simplified. The scorer's top eight plus up to six others, with the scorer's own pick carried as the fallback."
     },
     {
       "type": "decision",
       "heading": "The model chooses among possibilities",
-      "context": "A model can describe an action that is impossible in the current world. Accepting its prose as state would let narration overwrite the simulation.",
+      "context": "A model can describe an action that is impossible in the current world, and small local models do it often. Accepting its prose as state would let narration overwrite the simulation.",
       "options": [
         {
           "label": "Let the model write world state",
-          "detail": "Flexible, but every response becomes a potential inconsistency."
+          "detail": "Flexible, but every answer is a potential inconsistency, and the world stops when the model does."
         },
         {
-          "label": "Validate a decision against its context",
-          "detail": "The simulation supplies possibilities. A provider returns a choice which is checked against that context.",
+          "label": "Let the model pick from a menu, then validate the pick",
+          "detail": "The simulation supplies the options. The model returns one id and a short line; anything else becomes null.",
           "chosen": true
         }
       ],
-      "outcome": "Invalid or slow answers become null, and the simulation’s own choice stands. The world continues when the model is unavailable. The boundary is implemented in packages/core/src/agent/provider.ts."
+      "outcome": "All of the coupling lives in `agent/provider.ts`. The keeper races `decide()` against a timeout; a timeout, a throw, malformed JSON or an off-menu id each log a line and return null, so the scorer's pick stands. With no model configured, `MockProvider` returns null and she lives on the scorer alone."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "export function validateDecision(raw: unknown, ctx: DecisionContext): Decision | null {\n  const parsed = decisionSchema.safeParse(raw);\n  if (!parsed.success) return null;\n  const id = matchOption(parsed.data.option, ctx);\n  if (!id) return null;\n  return { ...parsed.data, option: id };\n}\n\n/** Small models mangle ids a little: trim, lowercase, drop stray punctuation, accept the label, accept a unique prefix. */\nexport function matchOption(answer: string, ctx: DecisionContext): string | null {\n  // …\n  const prefix = ctx.options.filter((o) => o.id.toLowerCase().startsWith(loose));\n  return prefix.length === 1 ? prefix[0]!.id : null;\n}",
+      "caption": "`packages/core/src/agent/provider.ts`. Zod checks the shape; `matchOption` forgives a mangled id but never accepts one that was not offered."
     },
     {
       "type": "prose",
-      "heading": "Creation is a separate capability",
-      "body": "The keeper’s agent layer can research, recall, plan, write pages and draw SVG through specific tools. It does not receive a generic shell or arbitrary filesystem tool. The local file boundary checks paths, extensions, symlinks and size limits. Budgets and a kill switch are checked around the run; tool calls and gate decisions are recorded."
+      "heading": "Constraining a small model",
+      "body": "The Ollama provider sends a JSON schema in Ollama's `format` field, with thinking switched off, and a compact slice of her world in her own names: beliefs about the things on the menu come first, and the options are shuffled so the first is not the scorer's favourite. The pick is the model's; the line she thinks as she goes has to sound like her. A reason in the model's own voice (trailing dots, feeling words, a repeated opening, a bare \"it\") gets one more ask, and if that fails too she does what was chosen and says nothing. `ollama.test.ts` pins each case, including `fly@moon` being rejected.\n\nHer considered thoughts on a question take a different route on the Mini: an opt-in allowance of six a London day, written through my content router (Codex, then Claude) rather than the local model. The reply is only kept if it came from one of those writers, fits in 320 characters on one line, does not open with \"she\" or \"Moth\", is not too like a thought she has already had, and passes the same `faults()` checks in a reflective mode that allows more abstract words. Each attempt is counted on disk before the request goes out, and the lock is held until the writer settles, so a timeout never lets a second request start beside one still running (`considered-thought.ts`)."
+    },
+    {
+      "type": "prose",
+      "heading": "She can be wrong about her own world",
+      "body": "Beliefs are kept out of the ledger, which records only what happened. When an unusual effect fires, say a stone glowing in the rain, the episode carries the true cause and every condition present. `candidateCauses` keeps what a kitten could plausibly blame, true causes first, and `draftBelief` picks one."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "// draftBelief(): the real cause is likelier, but not certain: 60/40 between truth and coincidence.\nconst truths = candidates.filter((c) => cue.cause.includes(c));\nconst others = candidates.filter((c) => !cue.cause.includes(c));\nconst pick =\n  others.length > 0 && rng.chance(0.4)\n    ? rng.pick(others)\n    : truths.length > 0\n      ? rng.pick(truths)\n      : rng.pick(candidates);\n\n// learnFromUnusual(): the next time the effect happens\nconst fits = mine.find((b) => present.has(b.object));\nif (fits) {\n  fits.confidence = Math.min(1, fits.confidence + 0.2);\n  // …\n}\nif (mine.length > 0) {\n  // It happened without any of the things she blamed: the strongest theory wobbles, and she may reach for another.\n  const shaken = mine.sort((a, b) => b.confidence - a.confidence)[0]!;\n  shaken.confidence = Math.max(0, shaken.confidence - 0.15);\n  // …\n}",
+      "caption": "`packages/core/src/cat/beliefs.ts`, lines 36 to 44 and 79 to 90, trimmed."
+    },
+    {
+      "type": "prose",
+      "body": "A theory starts at 0.35 confidence with a 1.7 favour on the activity that found it, applied in the scorer as `favour *= 1 + (x - 1) * confidence`, so a wrong theory changes where she goes. Acting on it and seeing nothing is shrugged off twice, then costs 0.05 a time. Every theory fades by 0.02 a day and is forgotten below 0.15; one confirmed twice, held three days and above 0.6 becomes a habit.\n\nThe model may put the moment into her words, but `applyInterpretation` only lets it re-blame a cause from the same candidate list, with confidence clamped between 0.2 and 0.6. A test runs 40 kittens through the same rainy inspection and asserts that most blame the rain and some do not."
+    },
+    {
+      "type": "prose",
+      "heading": "Interest becomes practice, practice becomes ability",
+      "body": "Interests and skills are fed from one place: every `record()` in `world/ledger.ts` runs `noteInterestEvent` and `noteSkillEvent`. A credit is always a real event whose detail matched a topic's words, written down with its reason.\n\nThe caps matter more than the gains. A topic takes at most 0.05 a day from things she meant and 0.01 from things she was merely near, and repeating one thing counts once a day. Untouched topics decay by 3% a day (7% after four idle days), and an interest's pull on a choice is capped at 0.24: it tilts her, it never chooses for her. Skills have a daily practice cap too, and they loop back into the world."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "// skills.ts, practiceFrom(): building a work is practice\ncase 'work.worked':\ncase 'work.staged':\ncase 'work.finished': {\n  const w = kind === 'work.finished' ? 2 : kind === 'work.staged' ? 1.2 : 0.7;\n  // …\n}\n\n// ideas.ts, practise(): early practice teaches most, and never reaches one\ns.level = Math.min(0.98, s.level + (1 - s.level) * 0.05 * worth);\n\n// works.ts, hourly: a better builder loses less to the weather\nif (!rng.chance(s.chance * covered * (1.25 - w.quality * 0.6) *\n    Math.max(0.25, 1.15 - levelOf(state, 'building') * 0.55 + craftEffect(state, 'work.setback')))) continue;",
+      "caption": "Simplified from `cat/skills.ts`, `cat/ideas.ts` and `cat/works.ts`. Building raises the building skill, and the skill lowers the chance that rain or a magpie sets the next work back."
+    },
+    {
+      "type": "prose",
+      "heading": "Ideas the model may offer and the simulation must admit",
+      "body": "The keeper's model may propose ideas in her words, but `considerIdea` decides whether one becomes hers. What an idea needs is read from its words by a few patterns (\"so they can see\" needs `publish`, \"look it up\" needs `search`), not declared by the model."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "code": "export function considerIdea(state: WorldState, p: IdeaProposal, now: number, id: string): Idea | null {\n  // …\n  if (text.length < 8 || text.length > 160) return null;\n  if (ideas.some((i) => !i.faded && sameIdea(i.text, text))) return null;\n  const known = knownIds(state);\n  const about = (p.about ?? []).filter((x) => known.has(x)).slice(0, 6);\n  // An idea about nothing she knows is not hers: the model has drifted off her life.\n  if (about.length === 0 && !p.subject) return null;\n  if (p.subject && p.subject.kind !== 'concept' && p.subject.kind !== 'self' && !known.has(p.subject.id)) return null;\n  const blockedBy = (p.needs ?? []).filter((n) => !CAPABILITIES.has(n));\n  // …\n}",
+      "caption": "`packages/core/src/cat/ideas.ts`. An idea she cannot act on yet is kept, blocked, rather than refused."
+    },
+    {
+      "type": "prose",
+      "body": "A blocked idea cools at 0.004 a day instead of 0.06, and wakes when the world gains what it needed. A project taken up from an idea has no recipe: it records whatever she does that touches its subject, rests after two and a half idle days and is left after nine. Works are the concrete layer. Kinds, stages, material slots and setbacks are rows in `data/works.json`, and what she builds stays in the world she meets next."
+    },
+    {
+      "type": "failure",
+      "heading": "A belief wore differently depending on how often the keeper woke",
+      "what": "After the dreams work landed, a world advanced in one go and the same world advanced every few minutes stopped agreeing on whether a belief wore down after a disappointing visit.",
+      "why": "The place tags passed to `disappoint()` came from `placeLocationTags`, which defaulted to `state.lastAdvancedAt`. Inside a step that is the previous wake, not the step's own time, so the history depended on the keeper's cadence. An earlier sky-cache bug was the same class.",
+      "fix": "Pass the step's own `now` (commit `52a63ba`) and add a test that steps one world hourly, catches another up in one go, and asserts identical events, growth and dreams. `moth.test.ts` keeps the wider check: three simulated days at three cadences give the same event signature."
+    },
+    {
+      "type": "code",
+      "lang": "diff",
+      "code": "       const tags = new Set(worldTags(state, sky, now));\n-      for (const t of placeLocationTags(state.places[here]!, state)) tags.add(t);\n+      // The step's own time, not the previous wake's: a world caught up in one go and one advanced every few minutes must agree.\n+      for (const t of placeLocationTags(state.places[here]!, state, now)) tags.add(t);\n       const worn = disappoint(cat, i.activity, subjects, tags);",
+      "caption": "The fix in `packages/core/src/sim/systems/moth.ts`."
+    },
+    {
+      "type": "prose",
+      "heading": "Memory that survives a crash",
+      "body": "`FileStore` is small on purpose: a JSON snapshot written to a temporary file and renamed into place, an append-only JSONL ledger, an archive of what she made, and 30 days of backups. The reader skips a half-written line, and saved worlds pass through `migrate()` on load. Because the world is deterministic, `scripts/replay.ts` can fast-forward a copy with the scorer and no model; the same file and days give the same digest, which is how a simulation change is checked against her real state before it is deployed."
+    },
+    {
+      "type": "prose",
+      "heading": "Creation is a separate, smaller capability",
+      "body": "Her agent layer can research, recall, plan, write notes, build pages and draw SVG, from a whitelist with no shell and no generic file or network tool. `Sandbox.resolve()` refuses absolute paths, `..`, symlinks and extensions beyond html, css, svg, md, txt and json, and never deletes. The agent is off by default, a `STOP` file halts it, and its ceilings are 3 sittings a day, 8 tool calls a sitting, and 60 model calls and 6 pages per day."
     },
     {
       "type": "decision",
       "heading": "Writing a page is not publishing it",
-      "context": "Generated content should be inspectable before a visitor encounters it.",
+      "context": "Generated content should be inspectable before a visitor meets it, and a valid file is not the same as a good one.",
       "options": [
         {
           "label": "Serve every completed file",
-          "detail": "A technically valid output would become public immediately."
+          "detail": "The `auto` review mode: a page goes out once it passes the gate."
         },
         {
           "label": "Stage a version for review",
-          "detail": "Keep the output with its reasons and preview. Approval controls which version is served.",
+          "detail": "`hold`, the default: a held copy under `review/`, queued with its reason, public only on approval.",
           "chosen": true
         }
       ],
-      "outcome": "The review interface offers approval, rejection, taking down and rollback. Files and version history are retained. A content gate and browser content-security policy provide separate checks; they are not described as a perfect security boundary."
+      "outcome": "Approval copies the held file to the public path and keeps the old one in `.history/`, so rollback is the same copy the other way. The shared content gate is required by default and fails closed. Neither it nor the content-security policy is a perfect boundary."
     },
     {
       "type": "media",
@@ -83,46 +164,43 @@
       ]
     },
     {
-      "type": "prose",
-      "heading": "Keep authorship visible",
-      "body": "The demo documentation distinguishes local-model output, Codex-written prose, authored templates and hand-written explanatory text. A weak drawing or generic answer remains a weak result. The portfolio does not turn the presence of a tool call into a claim that a model independently designed the whole artefact."
+      "type": "failure",
+      "heading": "Her model-written lines were reaching social posts",
+      "what": "The keeper's posts quoted lines the local model wrote for her word for word: 11 of 80 reels booked in the 30 days to 20 November, and 5 of 6 TikTok recaps.",
+      "why": "My rule was that no line the local model wrote goes out as it is, but the caption routes read her ledger, where the model's lines sit beside the world's own words, and nothing told them apart.",
+      "fix": "`publicwords.ts` remembers every local-model answer, finds those lines in a draft and has them rewritten; a draft that still carries one is held (commit `73418bf`, with tests that fail without the guards)."
     },
     {
       "type": "tradeoff",
-      "heading": "An agent with a deliberately small reach",
-      "gave": "Unrestricted browsing, arbitrary execution and automatic public release.",
-      "got": "Specific tools, bounded writes, logged decisions, reviewable versions and a simulation that can keep running without the model."
-    },
-    {
-      "type": "prose",
-      "heading": "Sources and current limits",
-      "body": "The world mechanics are in packages/core/src/cat/beliefs.ts, interests.ts, skills.ts, drawing.ts, ideas.ts, making.ts and works.ts. The provider boundary and keeper agent files explain model choices and tool use. Recorded demo images come from docs/agent-demo/README.md, which identifies templates and model-written text. This is a source audit and recorded demo account, not verification that every capability is enabled in the current live configuration."
+      "heading": "A model with a deliberately small reach",
+      "gave": "A model that can invent actions, causes or ideas, unrestricted tools and automatic public release.",
+      "got": "A reproducible world that keeps running when the model is slow or absent, beliefs that can only blame what was really there, and an agent with bounded writes and reviewable versions."
     },
     {
       "type": "prose",
       "heading": "Models are part of the experiment",
-      "body": "The earlier recorded search replay used gemma3:4b-it-qat. The keeper configuration inspected on 20 November 2026 names bonsai-2:4b as the main model, bonsai-2:9b for wondering and bonsai-2:2b for the shadow-model role. The wider local-model evaluation also includes tev1:0.8b. These are different jobs: a small-model summary score is not evidence of decision quality in Moth’s world."
+      "body": "Code here is quoted from the commit the Mini runs (`fb423b6`, 24 November 2026). Which model runs is configuration outside the repository; the code defaults to `mock`. On the Mini, one local `bonsai-2:4b` makes her decisions and puts her searches together; her considered thoughts go through the content route described above. The keeper can also run a shadow model that answers every choice beside the live one and is only logged, never acted on (`shadow.ts`); it is off in the live configuration. The 9B and Gemma figures below are an evaluation, not deployments, and the recorded agent demo used `qwen2.5-coder:7b`. None of this proves every capability is switched on live."
     },
     {
       "type": "metrics",
-      "heading": "A separate decision replay",
+      "heading": "A decision replay, not a deployment",
       "items": [
         {
           "label": "Bonsai 2 4B",
           "value": "22 of 25 accepted",
-          "note": "10.367 s median in the retained replay. Acceptance is the decision contract, not a judgement of the richness of her character.",
+          "note": "10.367 s median. Acceptance is the decision contract, not a judgement of her character.",
           "source": "Mini state/local-model-eval/moth-decide/result-bonsai-2_4b.json, inspected 20 November 2026"
         },
         {
           "label": "Bonsai 2 9B",
           "value": "22 of 25 accepted",
-          "note": "17.823 s median in the same replay set.",
+          "note": "17.823 s median.",
           "source": "Mini state/local-model-eval/moth-decide/result-bonsai-2_9b.json, inspected 20 November 2026"
         },
         {
           "label": "Earlier Gemma 3 4B candidate",
           "value": "1 of 25 accepted",
-          "note": "11.084 s median in this harness; does not establish universal model quality.",
+          "note": "11.084 s median in this harness; not a claim about the model in general.",
           "source": "Mini state/local-model-eval/moth-decide/result-gemma3_4b-it-qat.json, inspected 20 November 2026"
         }
       ]

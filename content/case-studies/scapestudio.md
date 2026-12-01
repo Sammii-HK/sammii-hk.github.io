@@ -1,7 +1,22 @@
 ---
-title: "ScapeStudio"
-description: "A browser photo editor that turns one cropped photograph into a colour crop, a greyscale print and transparent apparel artwork, at real print sizes"
-techStack: "Next.js, TypeScript, Web Workers, OffscreenCanvas, Zustand, IndexedDB, JSZip, Capacitor"
+title: ScapeStudio
+description: 'A browser photo editor that turns one cropped photograph into a colour crop, a greyscale print and transparent apparel artwork, at real print sizes'
+techStack: 'Next.js, TypeScript, Web Workers, OffscreenCanvas, Zustand, IndexedDB, JSZip, Capacitor'
+role: 'Solo: design and engineering'
+status: Live at scapestudio.vercel.app
+facts:
+  - label: Export density
+    value: 300 DPI
+  - label: Files per print width
+    value: 3 PNGs
+brief:
+  problem: 'I wanted my landscape photographs to work as fine art prints and as t-shirt artwork. Photoshop could do every step, but each photograph meant an action, an export, a rename and a repeat.'
+  decisions:
+    - 'One crop drives the preview and all three outputs, so the colour, print and shirt versions can never disagree about framing.'
+    - 'The tone curve uses monotone cubic interpolation, so it passes through every point without overshooting and inverting tones.'
+    - 'Knockout is applied only after scaling to the final size, so nothing is resampled once it is transparent and no dark fringes appear.'
+  shipped: 'A browser photo editor that turns one cropped photograph into a colour crop, a greyscale print and transparent apparel artwork at real print widths, downloaded as a ZIP. Nothing leaves the device.'
+started: Feb 2026
 ---
 
 ## The problem

@@ -1,7 +1,22 @@
 ---
-title: "Celestial Map"
-description: "A star globe drawn on Canvas with D3, placing the Sun, Moon and planets among the catalogue stars for any moment between 1600 and 2400"
-techStack: "JavaScript, D3, Canvas, Astronomy Engine, Vite"
+title: Celestial Map
+description: 'A star globe drawn on Canvas with D3, placing the Sun, Moon and planets among the catalogue stars for any moment between 1600 and 2400'
+techStack: 'JavaScript, D3, Canvas, Astronomy Engine, Vite'
+role: 'Solo: design and engineering'
+status: Live at celestial-map.sammii.dev
+facts:
+  - label: Catalogue stars
+    value: 'About 5,000'
+  - label: Date range
+    value: 1600 to 2400
+brief:
+  problem: 'I wanted the whole sky as a globe you can turn, with the Sun, Moon and planets in their real places for any moment. Most of the difficulty came from values that were not what they claimed to be: an observer, a projected point, a cached path.'
+  decisions:
+    - 'The projection is reflected so the sky is seen from inside the celestial sphere, and constellations are not mirrored.'
+    - 'Bodies are computed from an Earth-centred vector instead of a surface observer, which moved the Moon by about three quarters of a degree.'
+    - 'Every star, planet, label and hover target is tested against the near hemisphere, because D3 does not clip single points.'
+  shipped: 'A star globe drawn on Canvas with D3 that places the Sun, Moon and planets among the catalogue stars for a chosen date and time, with orbit paths, labels that avoid each other, inertia and a reduced motion mode.'
+started: Feb 2026
 ---
 
 ## What it is

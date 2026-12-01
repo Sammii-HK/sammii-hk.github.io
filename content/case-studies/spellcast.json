@@ -3,13 +3,28 @@
   "description": "A self-hosted content operation for several brands: account sets keep each identity separate, local models draft within each platform's rules, and Postiz with Temporal does the publishing.",
   "techStack": "Next.js, Turborepo, Drizzle ORM, PostgreSQL, Postiz, Temporal, Ollama",
   "role": "Solo: design, engineering and product",
-  "status": "Running in production for my own brands, self-hosted on Hetzner",
+  "started": "Feb 2026",
+  "status": "In production for my own brands",
   "facts": [
-    { "label": "Hosting", "value": "Docker Compose on Hetzner" },
-    { "label": "Text models", "value": "Local, through Ollama" },
-    { "label": "Agent access", "value": "MCP server, 100+ tools" }
+    {
+      "label": "Agent access",
+      "value": "MCP server, 100+ tools"
+    },
+    {
+      "label": "Hosting",
+      "value": "Docker Compose on Hetzner"
+    }
   ],
   "updated": "2026-11-21",
+  "brief": {
+    "problem": "I run several brands, each with its own accounts, voice and audience. The hard problem is not posting but keeping the right identity and platform rules attached to a piece of work as it moves from idea to draft, review and publishing.",
+    "decisions": [
+      "I built on Postiz for integrations and Temporal for durable publishing, so my time went into account sets, drafting, campaigns and review rather than months of OAuth flows and retry queues.",
+      "Drafting runs on local models with each platform's character limit, hashtag rule and the account set's brand voice in the prompt, trading some polish for no per-token bill and brand copy that never reaches a third-party provider.",
+      "A/B test winners are treated as hints rather than results, because the highest score on a handful of impressions is a ranking, not evidence."
+    ],
+    "shipped": "Spellcast runs in production for my own brands, self-hosted with Docker Compose on Hetzner. Each account set has its own queue, schedule, brand voice and analytics, and an MCP server with over 100 tools lets me run it from an agent."
+  },
   "blocks": [
     {
       "type": "prose",
@@ -21,8 +36,15 @@
       "heading": "Build a product layer, not another publishing stack",
       "context": "Every social platform has its own OAuth flow, rate limits, media rules and failure modes. Rebuilding all of that would have taken months before any of the product-specific parts existed.",
       "options": [
-        { "label": "Own every integration", "detail": "Write each API connection, OAuth flow and retry queue from scratch." },
-        { "label": "Build on Postiz and Temporal", "detail": "Let Postiz handle the integrations and Temporal the durable publishing workflows, and put the product in a Next.js front end and a Node backend-for-frontend.", "chosen": true }
+        {
+          "label": "Own every integration",
+          "detail": "Write each API connection, OAuth flow and retry queue from scratch."
+        },
+        {
+          "label": "Build on Postiz and Temporal",
+          "detail": "Let Postiz handle the integrations and Temporal the durable publishing workflows, and put the product in a Next.js front end and a Node backend-for-frontend.",
+          "chosen": true
+        }
       ],
       "outcome": "The Turborepo separates the web app, the API and shared packages, with Postiz and Temporal running alongside them in Docker Compose. My time went into account sets, drafting, campaigns, review and per-platform adapters: the parts an off-the-shelf scheduler does not have."
     },
@@ -52,7 +74,12 @@
     {
       "type": "links",
       "heading": "Explore Spellcast",
-      "items": [{ "label": "Open Spellcast", "href": "https://spellcast.sammii.dev" }]
+      "items": [
+        {
+          "label": "Open Spellcast",
+          "href": "https://spellcast.sammii.dev"
+        }
+      ]
     }
   ]
 }

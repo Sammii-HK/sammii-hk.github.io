@@ -1,7 +1,22 @@
 ---
-title: "sammii-cli"
-description: "A portfolio you run instead of visit: npx sammii opens a gradient header, a keyboard menu and colour-coded project cards, rendered by React into the terminal with Ink"
-techStack: "Node.js, React, Ink, ink-select-input, ink-gradient"
+title: sammii-cli
+description: 'A portfolio you run instead of visit: npx sammii opens a gradient header, a keyboard menu and colour-coded project cards, rendered by React into the terminal with Ink'
+techStack: 'Node.js, React, Ink, ink-select-input, ink-gradient'
+role: 'Solo: design and engineering'
+status: Published on npm as sammii
+facts:
+  - label: Projects listed
+    value: '21 products, 16 experiments'
+  - label: npm version
+    value: 1.0.1
+brief:
+  problem: 'A portfolio almost always means a browser tab, but developers spend much of their day in the terminal. I wanted a version someone could run from where they already are, with one command and nothing to install.'
+  decisions:
+    - 'The whole app is React rendered to the terminal with Ink, so components, state and hooks carry straight over.'
+    - 'Components use createElement instead of JSX, so there is no build step and the file in the repository is the file that runs.'
+    - 'All the copy lives in one data file, so updating the portfolio means editing an array of objects.'
+  shipped: 'Running npx sammii draws a gradient header, a keyboard menu and colour-coded project cards with about, projects and links views.'
+started: Mar 2026
 ---
 
 ## The idea
