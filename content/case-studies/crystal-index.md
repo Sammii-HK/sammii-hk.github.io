@@ -1,7 +1,22 @@
 ---
-title: "Crystal Index"
-description: "A crystal directory with search, filters and sort kept in the address, a camera identification service for the iOS app, and an image pipeline that stopped compressing every picture twice"
-techStack: "TypeScript, Next.js, React, Prisma, PostgreSQL, pgvector, Vercel Blob, Qwen3-VL, Zod"
+title: Crystal Index
+description: 'A crystal directory with search, filters and sort kept in the address, a camera identification service for the iOS app, and an image pipeline that stopped compressing every picture twice'
+techStack: 'TypeScript, Next.js, React, Prisma, PostgreSQL, pgvector, Vercel Blob, Qwen3-VL, Zod'
+role: 'Solo: design and engineering'
+status: Live at crystalindex.co.uk
+facts:
+  - label: App rate limit
+    value: '20 an hour per IP, 1,500 a day overall'
+  - label: Upload limit
+    value: 10 MB
+brief:
+  problem: 'Crystal Index is a public directory and the web half of an iOS app that identifies crystals from a photo. Views had to be shareable links, the identification endpoint had to be safe when the app''s only credential ships in the binary, and the image pipeline was compressing every picture twice.'
+  decisions:
+    - 'The URL is the directory''s state, read through one allowlist function, so any view is a link and a crafted back link cannot redirect elsewhere.'
+    - 'The app secret is treated as a filter, not a lock, with a per-IP throttle and a daily global cap underneath it.'
+    - 'App photos are deleted after analysis and on failure, so the privacy policy''s promise is enforced by the code.'
+  shipped: 'A crystal directory with search, filters and sort kept in the address, a camera identification service for the iOS app built on Qwen3-VL, and images served once from Vercel Blob.'
+started: Feb 2021
 ---
 
 ## What it is

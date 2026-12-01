@@ -1,7 +1,22 @@
 ---
-title: "Creative Coding"
-description: "Fifteen p5.js studies of one photograph, from Sobel edges and pixel sorting to springs, flow fields and a kaleidoscope, each paused until you choose to play it"
-techStack: "p5.js, JavaScript, HTML, CSS, Node.js"
+title: Creative Coding
+description: 'Fifteen p5.js studies of one photograph, from Sobel edges and pixel sorting to springs, flow fields and a kaleidoscope, each paused until you choose to play it'
+techStack: 'p5.js, JavaScript, HTML, CSS, Node.js'
+role: 'Solo: design and engineering'
+status: Live at creative-coding.sammii.dev
+facts:
+  - label: Studies
+    value: '15, all from one photograph'
+  - label: First build
+    value: 14 studies in a single day
+brief:
+  problem: 'Each study reads the pixels of the same begonia photograph and does something different with them. Once they were finished, some flashed, none could be paused or used from the keyboard, and I wanted to add all that without changing any sketch''s own code.'
+  decisions:
+    - Working from one photograph means the only thing that changes between studies is the idea.
+    - 'A shared shell wraps each sketch''s setup, so every study opens paused, steps one frame at a time and follows the arrow keys.'
+    - A check records a hash of every inline sketch script and fails if any of the fifteen algorithms changes.
+  shipped: 'Fifteen p5.js studies, from Sobel edges and pixel sorting to springs, flow fields and a kaleidoscope, in a static generated gallery with shareable filters and light and dark themes.'
+started: Feb 2026
 ---
 
 ## One photograph, fifteen ways

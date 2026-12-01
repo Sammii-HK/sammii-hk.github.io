@@ -202,39 +202,59 @@ const BlockView = ({ block }: { block: Block }) => {
   }
 };
 
-export function CaseStudyFacts({
+/**
+ * The top of every case study: a 30-second brief (problem, the decisions that
+ * mattered, what shipped) beside the facts. Either half can be missing; with
+ * neither, nothing renders.
+ */
+export function CaseStudyGlance({
   role,
-  period,
+  started,
   status,
   facts,
-  updated,
+  brief,
 }: {
   role?: string;
-  period?: string;
+  started?: string;
   status?: string;
   facts?: Array<{ label: string; value: string }>;
-  updated: string;
+  brief?: { problem: string; decisions: string[]; shipped: string };
 }) {
   const rows = [
     ...(role ? [{ label: "Role", value: role }] : []),
-    ...(period ? [{ label: "When", value: period }] : []),
+    ...(started ? [{ label: "Started", value: started }] : []),
     ...(status ? [{ label: "Status", value: status }] : []),
     ...(facts ?? []),
   ];
-  const updatedLabel = new Date(updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  if (!brief && rows.length === 0) return null;
   return (
-    <aside className="cs-facts" aria-label="At a glance">
-      <dl>
-        {rows.map((r) => (
-          <div key={r.label}>
-            <dt>{r.label}</dt>
-            <dd>{r.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <p className="cs-updated">
-        Updated <time dateTime={updated}>{updatedLabel}</time>
-      </p>
+    <aside className={brief && rows.length ? "cs-glance cs-glance--split" : "cs-glance"} aria-label="At a glance">
+      {brief && (
+        <div className="cs-brief">
+          <p className="cs-glance-label">In brief</p>
+          <p className="cs-brief-problem">{brief.problem}</p>
+          <p className="cs-glance-label">Decisions that mattered</p>
+          <ol className="cs-brief-decisions">
+            {brief.decisions.map((d) => (
+              <li key={d}>{d}</li>
+            ))}
+          </ol>
+          <p className="cs-glance-label">What shipped</p>
+          <p className="cs-brief-shipped">{brief.shipped}</p>
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="cs-facts">
+          <dl>
+            {rows.map((r) => (
+              <div key={r.label}>
+                <dt>{r.label}</dt>
+                <dd>{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </aside>
   );
 }

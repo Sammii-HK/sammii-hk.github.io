@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import readingTime from 'reading-time';
-import { caseStudyToMarkdown, validateCaseStudy, type Block, type StructuredCaseStudy } from './case-study-schema';
+import { caseStudyToMarkdown, validateBrief, validateCaseStudy, type Block, type CaseStudyBrief, type StructuredCaseStudy } from './case-study-schema';
 
 const CONTENT_DIR = path.join(process.cwd(), 'content/case-studies');
 
@@ -14,18 +14,24 @@ export interface CaseStudy {
   readingTime: string;
   /** The study as Markdown. For structured studies this is derived from the blocks. */
   content: string;
+  /** The top-of-page summary, from either format. */
+  glance: CaseStudyGlance;
   /** Present when the study is structured (content/case-studies/<slug>.json). */
   structured?: {
     blocks: Block[];
-    role?: string;
-    period?: string;
-    status?: string;
-    facts?: Array<{ label: string; value: string }>;
     updated: string;
   };
 }
 
-export interface CaseStudyMeta extends Omit<CaseStudy, 'content' | 'structured'> {}
+export interface CaseStudyGlance {
+  role?: string;
+  started?: string;
+  status?: string;
+  facts?: Array<{ label: string; value: string }>;
+  brief?: CaseStudyBrief;
+}
+
+export interface CaseStudyMeta extends Omit<CaseStudy, 'content' | 'structured' | 'glance'> {}
 
 const jsonPath = (slug: string) => path.join(CONTENT_DIR, `${slug}.json`);
 const mdPath = (slug: string) => path.join(CONTENT_DIR, `${slug}.md`);
@@ -44,20 +50,26 @@ function parseStructured(slug: string): CaseStudy {
     techStack: study.techStack,
     readingTime: readingTime(content).text,
     content,
-    structured: {
-      blocks: study.blocks,
+    glance: {
       role: study.role,
-      period: study.period,
+      started: study.started,
       status: study.status,
       facts: study.facts,
-      updated: study.updated,
+      brief: study.brief,
     },
+    structured: { blocks: study.blocks, updated: study.updated },
   };
 }
 
 function parseMarkdown(slug: string): CaseStudy {
   const raw = fs.readFileSync(mdPath(slug), 'utf-8');
   const { data, content } = matter(raw);
+  const errors = validateBrief(data.brief, `${slug}.brief`);
+  if (errors.length) throw new Error(`Invalid case study "${slug}":\n  - ${errors.join('\n  - ')}`);
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v : undefined);
+  const facts = Array.isArray(data.facts)
+    ? (data.facts as Array<{ label?: unknown; value?: unknown }>).filter((f) => str(f?.label) && str(f?.value)) as Array<{ label: string; value: string }>
+    : undefined;
   return {
     slug,
     title: data.title ?? slug,
@@ -65,6 +77,13 @@ function parseMarkdown(slug: string): CaseStudy {
     techStack: data.techStack ?? '',
     readingTime: readingTime(content).text,
     content,
+    glance: {
+      role: str(data.role),
+      started: str(data.started),
+      status: str(data.status),
+      facts,
+      brief: data.brief as CaseStudyBrief | undefined,
+    },
   };
 }
 

@@ -1,7 +1,22 @@
 ---
-title: "Podify"
-description: "A podcast studio that turns text, an article or a Grimoire page into a scripted, voiced and assembled episode, run as an async job with ownership checks and a public RSS feed"
-techStack: "Next.js, TypeScript, Ollama, Kokoro (Voicebox), ffmpeg, Vercel Blob, RSS"
+title: Podify
+description: 'A podcast studio that turns text, an article or a Grimoire page into a scripted, voiced and assembled episode, run as an async job with ownership checks and a public RSS feed'
+techStack: 'Next.js, TypeScript, Ollama, Kokoro (Voicebox), ffmpeg, Vercel Blob, RSS'
+role: 'Solo: design and engineering'
+status: 'Live at podify-topaz.vercel.app, sign-in only'
+facts:
+  - label: Speaking pace target
+    value: 150 words a minute
+  - label: Processing window
+    value: 300 seconds per job
+brief:
+  problem: 'Podify turns a piece of writing into a voiced podcast episode. The pipeline was the easy part. The hard parts were keeping a job of several minutes alive on serverless functions, knowing who a job belongs to, and making speech sound less like a list of sentences.'
+  decisions:
+    - 'After four attempts at background work failed in production, the browser now holds a processing request open while it polls status separately.'
+    - 'Jobs store a SHA-256 fingerprint of the device key as their owner, and a missing job and someone else''s job both return the same 404.'
+    - 'Gaps between lines are short and varied, longer when the speaker changes, because a fixed gap is easy to hear as a gap.'
+  shipped: 'A studio that scripts, voices and assembles episodes from text, an article or a Grimoire page, and publishes them to an RSS feed. It is how The Grimoire, Lunary''s podcast, gets made.'
+started: Feb 2026
 ---
 
 ## What it is

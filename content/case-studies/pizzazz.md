@@ -1,7 +1,22 @@
 ---
-title: "Pizzazz"
-description: "A small npm package that bursts emoji particles from a click or hover, with presets, gravity, spin, spread and easing, a cleanup function, and a playground that writes the code for you"
-techStack: "JavaScript, DOM, CSS transitions, Rollup, Jest, npm"
+title: Pizzazz
+description: 'A small npm package that bursts emoji particles from a click or hover, with presets, gravity, spin, spread and easing, a cleanup function, and a playground that writes the code for you'
+techStack: 'JavaScript, DOM, CSS transitions, Rollup, Jest, npm'
+role: Author and maintainer
+status: Published on npm as @unicorn-poo/pizzazz
+facts:
+  - label: Presets
+    value: '13'
+  - label: Current npm release
+    value: 1.2.0
+brief:
+  problem: 'I wanted one function call to send a burst of emoji from a click or hover, with no dependencies. A package lives inside code I never see, so it had to survive server renders, scrolled pages, keyboards and TypeScript projects that trust its declarations.'
+  decisions:
+    - 'Each burst is a few spans moved by the browser''s own CSS transitions, with no animation loop or canvas.'
+    - 'Particles travel at least a quarter of the spread, which leaves a clear ring around the click instead of a clot in the middle.'
+    - 'addPizzazz returns a cleanup that removes exactly the listener it added, so it works inside a React effect.'
+  shipped: 'A small npm package with presets, gravity, spin, spread and easing, plus a playground built from the same source that writes the code for you. Newer fixes for server rendering, keyboard clicks and reduced motion are in the repository but not yet published.'
+started: Feb 2025
 ---
 
 ## What it is

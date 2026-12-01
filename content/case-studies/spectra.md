@@ -1,7 +1,22 @@
 ---
-title: "Spectra"
-description: "An audio-reactive shader study: the microphone's spectrum split into low, middle and high bands that warp, recolour and sparkle a domain-warped noise field, with a silent preview and a microphone you can actually switch off"
-techStack: "Next.js, React, TypeScript, Three.js, GLSL, Web Audio API"
+title: Spectra
+description: 'An audio-reactive shader study: the microphone''s spectrum split into low, middle and high bands that warp, recolour and sparkle a domain-warped noise field, with a silent preview and a microphone you can actually switch off'
+techStack: 'Next.js, React, TypeScript, Three.js, GLSL, Web Audio API'
+role: 'Solo: design and engineering'
+status: Live at spectra.sammii.dev
+facts:
+  - label: FFT size
+    value: '512, giving 256 bins'
+  - label: Bands
+    value: '3: low, mid and high'
+brief:
+  problem: 'Spectra turns microphone sound into a shader. A page that asks for a microphone takes on responsibilities: ask only when someone chooses to, say clearly what is happening, and let go of the device properly when they stop.'
+  decisions:
+    - 'Levels rise quickly and fall slowly, so a hit blooms almost at once and fades over a moment.'
+    - 'The audio session exposes a reader instead of a snapshot, after I found the shader only heard the microphone because the meters made React re-render.'
+    - 'Pausing the visuals and stopping the microphone are separate, and a late permission after Stop is released immediately.'
+  shipped: 'An audio-reactive noise field with a silent preview that never touches audio, a microphone that can be switched off, and no server: audio stays in the tab.'
+started: Mar 2026
 ---
 
 ## What it is

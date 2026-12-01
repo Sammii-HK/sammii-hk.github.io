@@ -1,7 +1,22 @@
 ---
-title: "Conjure"
-description: "An image-prompt studio that turns one brief into three directions for Midjourney, FLUX or DALL·E, keeps a library in the browser or an account, and places prompts into Midjourney from a Chrome extension"
-techStack: "Next.js, TypeScript, Turborepo, Groq (Llama 3.3 70B), Vercel AI SDK, Zod, Prisma, Better Auth, Chrome Extension MV3"
+title: Conjure
+description: 'An image-prompt studio that turns one brief into three directions for Midjourney, FLUX or DALL·E, keeps a library in the browser or an account, and places prompts into Midjourney from a Chrome extension'
+techStack: 'Next.js, TypeScript, Turborepo, Groq (Llama 3.3 70B), Vercel AI SDK, Zod, Prisma, Better Auth, Chrome Extension MV3'
+role: 'Solo: design and engineering'
+status: Live at conjure-two.vercel.app
+facts:
+  - label: Directions per brief
+    value: '3'
+  - label: Image models
+    value: 'Midjourney, FLUX, DALL·E'
+brief:
+  problem: 'The model call in a prompt studio is a few lines. The hard part is everything around it: making the model''s output a contract, deciding which part of a prompt the model may write, giving people without an account a real library, and getting text from an extension into someone else''s page safely.'
+  decisions:
+    - 'The model''s reply goes through a Zod schema that demands three distinct labelled variations, so a bad reply becomes one clear error instead of a broken card.'
+    - 'The model writes the creative prompt and code appends the Midjourney aspect ratio, stripping any ratio the model slipped in.'
+    - 'Browser storage is a real tier with idempotent saves and validated reads, so guests get the same library as signed-in users.'
+  shipped: 'A studio that turns one brief into three directions for Midjourney, FLUX or DALL·E, with refining, rating and a library in the browser or an account, plus a Chrome extension that places prompts into Midjourney.'
+started: Mar 2026
 ---
 
 ## What it is

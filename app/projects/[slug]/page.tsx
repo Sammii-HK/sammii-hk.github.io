@@ -9,7 +9,7 @@ import { ArticleJsonLd } from '../../src/components/ArticleJsonLd';
 import { SiteShell } from '../../src/components/site/SiteShell';
 import { CaseStudyHero } from '../../src/components/case-study/CaseStudyHero';
 import { caseStudyComponents } from '../../src/components/case-study/mdx-components';
-import { CaseStudyBlocks, CaseStudyFacts } from '../../src/components/case-study/CaseStudyBlocks';
+import { CaseStudyBlocks, CaseStudyGlance } from '../../src/components/case-study/CaseStudyBlocks';
 import { ArrowRight } from "lucide-react";
 
 const mdxOptions = {
@@ -75,9 +75,9 @@ export default async function CaseStudyPage({ params }: Props) {
           readingTime={study.readingTime}
           project={project}
         />
+        <CaseStudyGlance {...study.glance} />
         {study.structured ? (
           <>
-            <CaseStudyFacts {...study.structured} />
             <article className="prose prose-neutral dark:prose-invert max-w-none case-body">
               <CaseStudyBlocks blocks={study.structured.blocks} />
             </article>

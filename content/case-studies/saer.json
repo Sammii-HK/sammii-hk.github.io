@@ -1,53 +1,222 @@
 {
   "title": "Saer",
-  "description": "Create a design system, then give coding agents evidence of where the implementation diverges from it.",
-  "techStack": "Python, TypeScript, OKLCH, CSS analysis, MCP",
+  "description": "Saer Create builds a design system in the browser and writes it into a project; the Saer scanner reconstructs the system a codebase already has, keeps exact drift apart from inferred near-matches, and serves it to coding agents over MCP.",
+  "techStack": "Python, Node.js, TypeScript, Next.js, tinycss2, OKLab and OKLCH, MCP",
   "role": "Solo: design, engineering and product",
-  "status": "Private beta; public browser-based Create tool",
-  "updated": "2026-11-21",
+  "started": "Oct 2026",
+  "status": "Create is public; the scanner is in private beta",
+  "facts": [
+    {
+      "label": "Create exports",
+      "value": "7 formats from one system"
+    },
+    {
+      "label": "Scanner platform",
+      "value": "macOS on Apple Silicon"
+    }
+  ],
+  "updated": "2026-12-01",
+  "brief": {
+    "problem": "Most codebases already have a design system, spread across a Tailwind config, CSS custom properties and components, and the code drifts from it one hard-coded value at a time, while coding agents cannot see it at all. A new project has no system to drift from yet. A drift tool is only useful if it never overstates what it knows.",
+    "decisions": [
+      "Every fact is built through one module that refuses to construct a state without its evidence: KNOWN needs a citation, COMPUTED a derivation chain, INFERRED a confidence, UNRESOLVED a named capability Saer lacks. Exact drift is COMPUTED; a near-match within an OKLab distance of 0.02 can only ever be INFERRED.",
+      "In Create, one built system feeds every output: seven export formats, seven components and a shadcn/ui registry item for each, and `saer-system.json` carries the config with every generated file, so `saer create` writes exactly what the browser produced.",
+      "Analysis is local, uses no model and sends nothing about the project; premium access is a signed check of a sign-in and a random nonce. Scans and the MCP server write only `.saer/`, and an agent's check answers UNPARSED or NOT_CHECKED rather than a false CLEAN."
+    ],
+    "shipped": "Saer Create, public at saer.app/create: OKLCH scales, light and dark tokens picked to read at 4.5:1, and seven exports from one system. saer-cli 0.2.0-beta.4, a private beta for macOS on Apple Silicon: `saer scan` covers colour, typography, the other foundations, components and static accessibility checks; `saer mcp` gives Claude Code, Cursor or Codex ten tools to read the system before a task and check the changed lines after it."
+  },
   "blocks": [
     {
       "type": "prose",
-      "heading": "Creation and implementation belong together",
-      "body": "Gamut explored building colour palettes. Saer takes the broader problem: create a usable design system, then inspect the code that is supposed to follow it. Saer Create covers colour, typography, shape and density. The local scanner reconstructs declared foundations and compares them with actual usage."
+      "heading": "The system is already in the code",
+      "body": "Your codebase already has a design system; it may just not know it. It lives in a Tailwind config, a `globals.css` full of custom properties, a `components/ui` folder, and every place someone typed `#8458d8` instead of the token that holds it. Saer reads all of that statically and answers two questions: what system does this repository declare, and where does the code go around it? `saer scan` writes a report and a `system.json` into `.saer/`; `saer mcp` serves the same reconstruction to a coding agent.\n\nSaer also works from the other end. For a project with no system yet, Saer Create builds one in the browser and writes it in; then the scanner reads it back like any other."
     },
     {
       "type": "prose",
-      "heading": "A system you can inspect before exporting",
-      "body": "The public Create interface exposes OKLCH scales, contrast ratios, heading and body fonts, a type scale, radius, elevation and density. A light and dark interface preview puts those choices together. Exports include CSS, Tailwind, shadcn/ui and design tokens; saer-system.json carries the system into the CLI workflow."
+      "heading": "Create: a system from a few choices",
+      "body": "Create began as Loom, a fork of Gamut, my earlier palette tool. Each colour scale keeps its base colour's OKLCH hue, puts lightness on eleven fixed steps from 0.97 at 50 down to 0.16 at 950, and scales chroma by step, peaking at 500. A step outside sRGB keeps its lightness and hue and gives up chroma, by binary search, until it fits."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`src/lib/palette.ts` and `colour.ts`, simplified: nine of the eleven steps are elided. Tests check that clamping keeps lightness and hue and lands within 0.002 of the sRGB edge.",
+      "code": "const STEP_CONFIG: { step: number; lightness: number; chromaScale: number }[] = [\n  { step: 50, lightness: 0.97, chromaScale: 0.25 },\n  // …\n  { step: 950, lightness: 0.16, chromaScale: 0.40 },\n];\n\nexport function generatePalette(baseHex: string, name = 'primary'): Palette {\n  const baseOklch = hexToOklch(baseHex);\n  const steps: ColourStep[] = STEP_CONFIG.map(({ step, lightness, chromaScale }) => {\n    const raw: OklchColour = {\n      l: lightness,\n      c: baseOklch.c * chromaScale,\n      h: baseOklch.h,\n    };\n    const clamped = gamutClamp(raw);\n    // …\n  });\n  // …\n}\n\n// colour.ts: clamp to sRGB gamut by reducing chroma\nexport function gamutClamp(colour: OklchColour): OklchColour {\n  if (isInGamut(colour)) return colour;\n  let lo = 0;\n  let hi = colour.c;\n  // …\n  for (let i = 0; i < 20; i++) {\n    mid = (lo + hi) / 2;\n    if (isInGamut({ ...colour, c: mid })) {\n      lo = mid;\n    } else {\n      hi = mid;\n    }\n  }\n  return { ...colour, c: lo };\n}"
+    },
+    {
+      "type": "prose",
+      "heading": "Contrast is chosen, not just reported",
+      "body": "Contrast is WCAG 2.1 relative luminance. Each scale shows every step against white and black, marked AAA, AA or below AA. The semantic tokens go further, per mode: a solid such as primary steps down its scale until its own lightest or darkest step reads on it at 4.5:1, and that step becomes its text; primary-coloured and muted text move until they read on the background and surface. A test asserts thirteen text pairs reach 4.5:1 in both modes for eleven brand colours, each with two accents."
+    },
+    {
+      "type": "code",
+      "lang": "ts",
+      "caption": "`src/lib/tokens.ts`, inside `withAccessibleText`, trimmed.",
+      "code": "export const MIN_TEXT_CONTRAST = 4.5;\n// …\n  const solidAndText = (solid: TokenRef, text: TokenRef, light: number[], dark: number[]) => {\n    const pick = (candidates: number[]) => {\n      let best = { solid: candidates[0], text: 50, ratio: 0 };\n      for (const step of candidates) {\n        const bg = hex(solid.scale, step);\n        for (const t of [50, 950]) {\n          const ratio = contrastRatio(hex(text.scale, t), bg);\n          if (ratio > best.ratio) best = { solid: step, text: t, ratio };\n        }\n        if (best.ratio >= MIN_TEXT_CONTRAST && best.solid === step) return best;\n      }\n      return best;\n    };\n    // …\n  };\n  const [primarySolid, primaryText] = solidAndText(tokens.primarySolid, tokens.primaryText, [500, 600, 700, 800], [500, 600, 700, 800]);"
+    },
+    {
+      "type": "prose",
+      "heading": "One state, every export",
+      "body": "Everything comes from one `BuiltSystem`: the palettes, the token references, and each token resolved for light and dark. Seven formats are built from it (Tailwind v4, shadcn/ui variables in oklch, plain CSS, W3C design tokens aliasing the scales, Style Dictionary, JSON and `saer-system.json`), along with seven components and a shadcn/ui registry item for each. Tests compile the Tailwind export with Tailwind and check that every utility the components use exists, resolve every token alias, typecheck the components, and compare the published registry with the generator."
     },
     {
       "type": "decision",
-      "heading": "Keep exact and inferred findings apart",
-      "context": "A literal equal to a declared token is a different kind of evidence from a value merely close to one.",
+      "heading": "What the file carries",
+      "context": "Create runs in a browser and `saer create` in a terminal, and the same choices have to produce the same files in both. What should `saer-system.json` hold?",
       "options": [
         {
-          "label": "Present every suggestion as a correction",
-          "detail": "A simpler list, but it hides how much interpretation the finding required."
+          "label": "Only the config",
+          "detail": "Small and readable, but the CLI regenerates every file, so the output depends on whichever generator it has installed."
         },
         {
-          "label": "Preserve the evidence state",
-          "detail": "Separate exact matches from experimental near-matches and show unresolved or conflicting evidence explicitly.",
+          "label": "The config and every generated file",
+          "detail": "The CLI writes the files exactly as Create built them; the config travels with them so the system reopens in Create.",
           "chosen": true
         }
       ],
-      "outcome": "A near-match is a review decision. Static accessibility checks are source findings, not a claim that the rendered interface conforms to WCAG."
+      "outcome": "`saer create` refuses a carried file that is not a theme, tokens or a component, or whose name could leave the project. A bare config still works: `src/lib` is plain TypeScript with no React, bundled into the CLI, and a test fails if that bundle falls behind the source."
     },
     {
       "type": "prose",
-      "heading": "Give the system to the agent",
-      "body": "The full product’s local MCP interface hands tokens, components and guidance to a coding agent before a task, and checks its changes afterwards. Scanning is deterministic and local: code, reports and paths stay on the device, and optional cloud summaries are a separate, opt-in flow."
+      "heading": "From Create into the code",
+      "body": "`saer create --from saer-system.json` detects Tailwind v4, shadcn/ui or plain CSS, writes the theme, tokens and system file, offers the components, adds the Saer block to `AGENTS.md`, and asks before overwriting anything. A test fails if its source requires `http`, `https` or `child_process`, or calls `fetch`. It ends by suggesting `saer init`, to connect an agent, and `saer scan`, to read the system back: the rest of this study."
+    },
+    {
+      "type": "prose",
+      "heading": "Declared, then observed",
+      "body": "A scan runs two passes. The declared pass parses every `tailwind.config.*`, reads every stylesheet with tinycss2 for custom properties and their selector context, and collects Tailwind v4 `@theme` tokens. Each token is resolved through its chain of `var()` references once for every mode the repository actually uses (default, `.dark`, `.light`); `hsl(var(--x))`, `oklch()` and `color-mix()` all resolve to literal sRGB.\n\nThe observed pass records every raw colour: how often, where, and what kind of file. That last axis came from dogfooding on Lunary, where one finding listed tests, scripts and an iOS build artefact as evidence. Generated and vendored evidence is kept, but can no longer create a finding on its own."
+    },
+    {
+      "type": "prose",
+      "heading": "Saying what it does not know",
+      "body": "The rule I care most about is that Saer never sounds more certain than its evidence. Testing against three open-source repositories showed the written rule was enforced nowhere: failures came out as silence or a confidently wrong fact. So the states became code. `epistemic.py` is the only place a fact can be built, and it refuses to build one without the evidence its state requires."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "`engine/epistemic.py`, simplified: the error messages are elided. A COMPUTED fact cannot carry a confidence, and an UNRESOLVED one cannot pretend to.",
+      "code": "@dataclass\nclass Fact:\n    state: str\n    value: Any = None\n    evidence: list[str] = field(default_factory=list)\n    confidence: float | None = None\n    capability_limitation: CapabilityLimitation | None = None\n    conflicting_values: list[Any] = field(default_factory=list)\n    derivation_chain: list[str] = field(default_factory=list)\n\n    def __post_init__(self):\n        # … every branch raises EpistemicViolation with its reason\n        if self.state == \"KNOWN\":\n            if not self.evidence: ...\n            if self.confidence is not None: ...\n        elif self.state == \"COMPUTED\":\n            if not self.derivation_chain: ...\n        elif self.state == \"INFERRED\":\n            if self.confidence is None: ...\n        elif self.state == \"UNRESOLVED\":\n            if self.capability_limitation is None: ...\n            if self.confidence is not None: ...\n        # …\n\ndef classify_gap(reason: str, required_capability: str | None, evidence_location: str | None = None) -> Fact:\n    if required_capability:\n        return unresolved(reason, required_capability, evidence_location)\n    return unknown(reason)"
+    },
+    {
+      "type": "prose",
+      "body": "UNKNOWN means the repository does not hold enough evidence to answer. UNRESOLVED means the evidence is there but Saer cannot read it yet: Saer's limitation, never turned into a question for the user. The same honesty applies to counts: if too few references resolved, zero drift is reported as \"not evaluated reliably\", not as clean. Ten numbered trust invariants like these have their own tests."
+    },
+    {
+      "type": "decision",
+      "heading": "Exact drift and near-matches stay apart",
+      "context": "Once tokens resolve to literal values, a raw colour can relate to the system in two ways. It can equal a token's value exactly, meaning someone bypassed the token. Or it can be close to one: the same intent typed slightly wrong, or a different colour on purpose.",
+      "options": [
+        {
+          "label": "One similarity score",
+          "detail": "Rank every raw colour by distance to its nearest token and report everything under a threshold. One list, but an exact bypass and a guess would look the same, and every near-match would read as a correction."
+        },
+        {
+          "label": "Two finding types with different states",
+          "detail": "Exact equality is COMPUTED and deterministic. A near-match is INFERRED, carries its distance and a confidence, and lives in its own list labelled experimental.",
+          "chosen": true
+        }
+      ],
+      "outcome": "Exact drift is ordered by authored occurrences, with no invented severity score. Near-matches use Euclidean distance in OKLab, from colour maths ported from Gamut, the same lineage as Create; its docstring says plainly that this is comparative evidence, not CIEDE2000, which is why it may only produce INFERRED findings. A near-match never becomes a conflict by itself."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "`engine/judgement.py`. The distance decides whether a value is a candidate; the occurrence count only affects how confident the finding is.",
+      "code": "NEAR_THRESHOLD = 0.02  # unchanged from Phase 3/6/6.5\n\ndef detect_near_match_drift(distinct: dict, declared_literal_set: dict,\n                             near_threshold: float = NEAR_THRESHOLD) -> list[dict]:\n    near = []\n    for hexn, o in distinct.items():\n        if hexn in declared_literal_set:\n            continue\n        breakdown = _actionable_breakdown(o)\n        actionable = breakdown[\"total_actionable_occurrences\"]\n        if actionable == 0:\n            continue  # no actionable evidence at all for this value\n        best = None\n        for dh in declared_literal_set:\n            d = cm.oklab_distance(hexn, dh)\n            if best is None or d < best[0]:\n                best = (d, dh)\n        if best is None or best[0] == 0 or best[0] >= near_threshold:\n            continue\n        # …\n        closeness = max(0.0, 1 - best[0] / near_threshold)\n        context_strength = min(1.0, actionable / 10)\n        confidence = round(closeness * context_strength, 2)\n        near.append({\n            \"hex\": hexn, \"nearest_declared_hex\": best[1],\n            # …\n            \"oklab_distance\": round(best[0], 4),\n            # …\n            \"confidence\": confidence, \"state\": \"INFERRED\",\n        })"
+    },
+    {
+      "type": "decision",
+      "heading": "What counts as a conflict",
+      "context": "A conflict is one variable declared with different values. Comparing every declaration of a name across the tree produced 42 conflicts on cal.com, all across packages and none within one: the app's component library and a separately shipped embeddable SDK both use shadcn's variable names with their own values, and never load on the same page.",
+      "options": [
+        {
+          "label": "Any two declarations of a name that disagree",
+          "detail": "Catches everything, but two independent systems sharing a naming convention are not evidence of a disagreement."
+        },
+        {
+          "label": "Same name, mode and package, global context, two files",
+          "detail": "Both sides in a global theme context (`:root`, `.dark`, `[data-theme]`, `@theme`) rather than a component's local override, in the same package and two different files, with neither side generated output.",
+          "chosen": true
+        }
+      ],
+      "outcome": "The cross-package false conflicts went away, and the rule later absorbed shadcn/ui's generated registry CSS being compared with its hand-written `globals.css`. Conflicts stay labelled experimental."
+    },
+    {
+      "type": "prose",
+      "heading": "Deterministic has to mean order-independent",
+      "body": "The same repository should always give the same report. On the 0.1.4 build, Excalidraw gave 12 exact-drift findings on Python 3.12 and 11 on 3.14. Hashing each pipeline stage showed the same 87 stylesheets in a different order: Python 3.13 rewrote pathlib's directory walk.\n\nThe cause was worse than a missing sort. `--color-primary` was declared in the same context in the product's `theme.scss` and in an example app, with different values, and the resolver kept whichever file came first. Filesystem order was acting as the CSS cascade. Sorting alone would have been reproducible and quietly wrong, since `examples/` sorts before `packages/`. Saer does not model stylesheet load order, so now it says so."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "`engine/reference_graph.py`, the end of `find_all_contexts`. The determinism tests make `Path.rglob` return files reversed or shuffled; 22 of those 31 tests fail against the 0.1.4 engine.",
+      "code": "    # 2. ACROSS files, order is NOT precedence. Saer does not model stylesheet\n    #    load order, so when several files declare the same variable in the\n    #    same context with DIFFERENT values it cannot know which one a browser\n    #    would apply, and must not pretend to by picking whichever file was\n    #    listed first (through 0.1.4 it did, which made the answer depend on the\n    #    Python version's directory-walk order). Every distinct value is kept as\n    #    its own context, told apart by its file. Identical values in several\n    #    files are not ambiguous and stay one context.\n    out: list[DeclIndexEntry] = []\n    for ctx, entries in by_context.items():\n        distinct_values: dict[str, DeclIndexEntry] = {}\n        for e in entries:\n            distinct_values.setdefault(e.raw_value, e)\n        if len(distinct_values) == 1:\n            out.append(entries[0])\n            continue\n        labels = canonical.distinguishing_labels([e.source_file for e in distinct_values.values()])\n        for e in distinct_values.values():\n            out.append(replace(e, context_key=f\"{ctx} (in {labels[e.source_file]})\"))\n    return out"
+    },
+    {
+      "type": "prose",
+      "heading": "Giving the system to the agent",
+      "body": "`saer mcp` is a local MCP server over stdio with ten tools, and the workflow is written into its instructions. Call `saer_overview` once. Pass the ticket text to `saer_recommend`, which matches it against the component inventory through an explicit synonym table, with no model. Check a component's props, data and real usages with `saer_component` before reusing it, and turn `#8458d8` or `p-[16px]` into a token with `saer_value`. Then write the change and call `saer_check_changes`, which judges only the lines the agent added or changed since HEAD, or since the branch left `main` when given `base_ref`.\n\nEvery tool has a closed input schema, paths cannot leave the repository root (no `..`, no symlink escape), and every tool is annotated read-only except `saer_rescan`, which writes only `.saer/`. Each call makes a live, signed access check that sends a sign-in and a random nonce, never anything about the project."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "`engine/agent_check.py`. A verdict is a word the agent will repeat, so CLEAN is the last thing it can be, and its statement says what it does not cover.",
+      "code": "CLEAN_STATEMENT = (\"No design-system findings on your lines. This does not compile, type-check or test your code.\")\n# …\n\ndef _verdict(items: list, suggestions: list, not_checked, parse_problems=()) -> str:\n    if parse_problems:\n        return \"UNPARSED\"\n    if not_checked:\n        return \"INCOMPLETE\"\n    if any(i.get(\"certainty\") == \"deterministic\" for i in items):\n        return \"DRIFT\"\n    if items or any(x[\"rule\"] == \"components.same_name_exists\" for x in suggestions):\n        return \"REVIEW\"\n    return \"CLEAN\""
+    },
+    {
+      "type": "failure",
+      "heading": "CLEAN on a file that did not compile",
+      "what": "In benchmark runs, an agent using Saer left a trailing comma inside a JSX expression; the file did not compile and `saer_check_changes` answered CLEAN. After a first fix, a later run left adjacent JSX inside parentheses; `tsc` reported a syntax error, Saer said CLEAN, and the agent quoted CLEAN as its verification.",
+      "why": "Nothing separated \"I read this and found nothing\" from \"I could not read this\". The component lexer recovers from broken syntax so a scan can continue, so an unreadable file looked clean, and an agent takes a reassuring word at face value.",
+      "fix": "A strict syntax reading, used only by the agent layer, records unterminated strings and templates, unclosed or mismatched JSX, unbalanced brackets and adjacent JSX inside parentheses. Any of these makes the verdict UNPARSED, with line numbers, and a problem already present at HEAD is marked pre-existing. The adjacent-JSX rule raised nothing on 10,232 files across Lunary, dub and shadcn/ui. A related gap closed too: a path outside the analysed packages used to return an empty findings list, which reads as a pass. It is now an explicit NOT_CHECKED, naming the path the agent probably meant."
+    },
+    {
+      "type": "prose",
+      "heading": "Static accessibility, with honest edges",
+      "body": "The accessibility checks read source and never render a page, so they are source findings, not a WCAG conformance claim. Contrast is judged only for pairs Saer can assemble without guessing, in every colour context the repository has, since a pair can pass in light and fail in dark. A background set elsewhere, a gradient or a translucent ancestor makes the result UNKNOWN, with the reason. My favourite edge: composited colours are rounded to 8 bits, and if that rounding could land the ratio on either side of the threshold, Saer will not pick a side."
+    },
+    {
+      "type": "code",
+      "lang": "python",
+      "caption": "`engine/a11y_contrast.py`. `quantised_bounds` computes the lowest and highest ratio over the 8-bit roundings of both colours.",
+      "code": "def judge_pair(fgc, layers: list, base, size, weight) -> dict:\n    bg_rgb = w.composite_stack([(c.rgb, c.alpha) for c in reversed(layers)], base.rgb)\n    fg_rgb = w.composite(fgc.rgb, fgc.alpha, bg_rgb) if fgc.alpha < 1.0 else fgc.rgb\n    ratio = w.contrast_rgb(fg_rgb, bg_rgb)\n    threshold, basis = w.threshold_for(size, weight)\n    outcome = \"PASS\" if w.meets(ratio, threshold) else \"FAIL\"\n    if layers or fgc.alpha < 1.0:\n        lo, hi = w.quantised_bounds(fg_rgb, bg_rgb)\n        if lo < threshold <= hi:\n            outcome = \"UNKNOWN\"\n    # …"
+    },
+    {
+      "type": "prose",
+      "heading": "Python engine, Node launcher, TypeScript site",
+      "body": "The analysis is a Python engine of 79 modules. `bin/saer.js` is a thin Node launcher with no analysis in it; the beta build runs a compiled engine, so testers need only Node 18. The website's pages compute nothing: a script trims a real `system.json` into a path-free snapshot that the site renders. Create is the exception: TypeScript computed in the browser, shipped as a static export at `/create` only after its tests pass.\n\nThe agent layer is test-first for every regression. A product test starts `node bin/saer.js mcp` on a deliberately flawed fixture (a canonical `cva` Button beside a duplicate that hard-codes the primary colour, a dark-only token, a failing contrast pair) and speaks MCP to it over stdio, checking real tool calls, that stdout carries only JSON-RPC, and the read-only guarantee."
+    },
+    {
+      "type": "metrics",
+      "heading": "Measured with an agent",
+      "items": [
+        {
+          "label": "UI hand-built where a component already existed",
+          "value": "5 of 48 runs with Saer, 22 of 48 without",
+          "note": "Codex on 24 real tickets across Lunary, dub and formbricks, one model, AI blind judges",
+          "source": "packages/saer-cli/BENCHMARK-V3.md"
+        },
+        {
+          "label": "Tickets fully complete",
+          "value": "39 of 48 with Saer, 37 of 48 without",
+          "note": "no difference detected",
+          "source": "packages/saer-cli/BENCHMARK-V3.md"
+        }
+      ]
+    },
+    {
+      "type": "prose",
+      "body": "This is evidence about reuse, not a general claim. The same write-up records where Saer caused a failure: it told an agent that dub's `EmptyState` accepts `className`, which it does not."
     },
     {
       "type": "tradeoff",
       "heading": "Read first, change deliberately",
-      "gave": "An audit does not silently rewrite the code to make every finding disappear.",
-      "got": "The scan is read-only apart from its report. Reviewed fixes, agent setup and creating a system are separate actions with their own write boundaries."
+      "gave": "Fixes made on my behalf. Saer never migrates code by itself: `saer fix` previews exact same-file token reuse in plain CSS and applies only the plan I reviewed, with a backup and an undo, and `saer ci` blocks a pull request only for what it can prove, a raw value equal to a token or an undeclared variant, while everything inferred warns.",
+      "got": "A scan and an agent interface that only ever write inside `.saer/`, so they can be connected to any repository without risk to it. Every change is made by the agent or by me, then checked against the lines that changed."
     },
     {
       "type": "prose",
-      "heading": "Limits",
-      "body": "Saer is in private beta and currently targets macOS on Apple Silicon. The Create tool is public in the browser. A published scan of Lunary shows what a real report looks like."
+      "heading": "Where it stands",
+      "body": "Saer Create is public at saer.app/create and runs entirely in the browser. Its source is on a branch that is being merged into Saer's main line, and the Create sections here are read from that branch. The scanner is in private beta as saer-cli 0.2.0-beta.4, on macOS for Apple Silicon only: a free preview works offline without an account, and full scans, the agent tools and `saer ci` need beta access."
     },
     {
       "type": "links",

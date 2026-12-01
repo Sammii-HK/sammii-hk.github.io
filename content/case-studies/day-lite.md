@@ -1,7 +1,22 @@
 ---
-title: "Day Lite"
-description: "A Mapbox globe that shows sunrise, sunset and the hours of daylight wherever the pointer goes, worked out for the place's own civil day"
-techStack: "React, TypeScript, Mapbox GL, Astronomy Engine, Day.js, tz-lookup, Vite"
+title: Day Lite
+description: 'A Mapbox globe that shows sunrise, sunset and the hours of daylight wherever the pointer goes, worked out for the place''s own civil day'
+techStack: 'React, TypeScript, Mapbox GL, Astronomy Engine, Day.js, tz-lookup, Vite'
+role: 'Solo: design and engineering'
+status: Live at day-lite.vercel.app
+facts:
+  - label: Coordinate rounding
+    value: '4 decimal places, about 11 metres'
+  - label: A civil day
+    value: 23 to 25 hours
+brief:
+  problem: 'Sunrise, sunset and daylight sound simple until a place''s own time zone, daylight saving and polar days get involved. A civil day can last 23 or 25 hours, and some dates have two midnights or none.'
+  decisions:
+    - 'The place decides the time zone through tz-lookup, and the day runs from that zone''s local midnight to the next, so it can last 23 or 25 hours.'
+    - 'Local midnight is checked against every nearby offset, which catches a date with two midnights and refuses a date that never existed.'
+    - 'Sunrise and sunset come from Astronomy Engine''s own search, and the day is walked event by event to handle polar day and night.'
+  shipped: 'A Mapbox globe that shows sunrise, sunset, daylight hours and a bar of the whole day wherever the pointer goes, worked out for the place''s own civil day and following the system colour scheme.'
+started: Jan 2025
 ---
 
 ## What it is

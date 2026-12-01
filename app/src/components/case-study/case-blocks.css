@@ -76,7 +76,18 @@
 .cs-links ul { margin: 0; padding-left: 1.1rem; }
 
 /* At a glance, beside or under the hero. */
-.cs-facts { margin: 0 0 3rem; padding: 1.1rem 1.25rem; border-radius: 10px; border: 1px solid color-mix(in oklab, currentColor 10%, transparent); }
+.cs-glance { margin: 0 0 3rem; padding: 1.25rem 1.35rem; border-radius: 10px; border: 1px solid color-mix(in oklab, currentColor 10%, transparent); display: grid; gap: 1.5rem; }
+.cs-glance--split { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 2rem; }
+@media (max-width: 760px) { .cs-glance--split { grid-template-columns: 1fr; gap: 1.5rem; } }
+.cs-glance-label { margin: 0 0 0.4rem; font-size: 0.6875rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in oklab, currentColor 55%, transparent); }
+.cs-brief > p + .cs-glance-label, .cs-brief > ol + .cs-glance-label { margin-top: 1.1rem; }
+.cs-brief { font-family: var(--font-inter), system-ui, sans-serif; font-size: 0.9375rem; }
+.cs-brief-problem, .cs-brief-shipped { margin: 0; line-height: 1.55; text-wrap: pretty; }
+.cs-brief-decisions { margin: 0; padding-left: 1.25rem; list-style: decimal; display: grid; gap: 0.4rem; line-height: 1.5; }
+.cs-brief-decisions li::marker { color: color-mix(in oklab, currentColor 45%, transparent); font-variant-numeric: tabular-nums; }
+.cs-glance--split .cs-facts { padding-left: 2rem; border-left: 1px solid color-mix(in oklab, currentColor 10%, transparent); }
+@media (max-width: 760px) { .cs-glance--split .cs-facts { padding-left: 0; border-left: 0; padding-top: 1.25rem; border-top: 1px solid color-mix(in oklab, currentColor 10%, transparent); } }
 .cs-facts dl { margin: 0; display: grid; gap: 0.9rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.cs-glance--split .cs-facts dl { grid-template-columns: 1fr; }
 .cs-facts dd { margin: 0.25rem 0 0; font-weight: 500; }
 .cs-updated { margin: 1rem 0 0; font-size: 0.75rem; color: color-mix(in oklab, currentColor 50%, transparent); }

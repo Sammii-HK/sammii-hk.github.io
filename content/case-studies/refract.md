@@ -1,7 +1,22 @@
 ---
-title: "Refract"
-description: "A shader workshop: start from a hand-written GLSL study, describe a mood and let a model write a fragment shader, or edit the source yourself, with every change compiled before it replaces the one that works"
-techStack: "Next.js, TypeScript, Three.js, GLSL, WebGL 2, Vercel AI SDK, Groq"
+title: Refract
+description: 'A shader workshop: start from a hand-written GLSL study, describe a mood and let a model write a fragment shader, or edit the source yourself, with every change compiled before it replaces the one that works'
+techStack: 'Next.js, TypeScript, Three.js, GLSL, WebGL 2, Vercel AI SDK, Groq'
+role: 'Solo: design and engineering'
+status: Live at refract.sammii.dev
+facts:
+  - label: Model call limit
+    value: '20 seconds, no retries'
+  - label: Preview frame cap
+    value: 30 frames a second
+brief:
+  problem: 'Refract lets you start from a hand-written shader, ask a model to write one from a description, or edit the source yourself. The hard part was trust: text a model calls GLSL is not a shader until a compiler agrees, and a failed swap should never leave a blank frame.'
+  decisions:
+    - 'Model output passes a strict check for a single fence, a main function and gl_FragColor, on the server and again in the page.'
+    - 'I removed a regular expression that rewrote number literals, because it broke valid integer loops, and left the types to the prompt and the compiler.'
+    - 'Every change is compiled and linked, then test-rendered through Three.js, before it replaces the shader that works.'
+  shipped: 'A shader workshop with three hand-written studies, model-written shaders and a source editor, where the preview only ever shows a shader that compiled and only that shader can be saved.'
+started: Mar 2026
 ---
 
 ## What it is

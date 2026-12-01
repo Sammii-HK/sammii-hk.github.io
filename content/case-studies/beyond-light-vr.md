@@ -1,7 +1,22 @@
 ---
-title: "Beyond Light VR"
-description: "A WebXR reinterpretation of my 2017 MA installation: a dark room that travels through the visible spectrum from infrared to ultraviolet, where quotes that were always on the walls finally glow, before everything dissolves into white"
-techStack: "Three.js, WebXR, GLSL, JavaScript, Vite"
+title: Beyond Light VR
+description: 'A WebXR reinterpretation of my 2017 MA installation: a dark room that travels through the visible spectrum from infrared to ultraviolet, where quotes that were always on the walls finally glow, before everything dissolves into white'
+techStack: 'Three.js, WebXR, GLSL, JavaScript, Vite'
+role: 'Solo: concept, design and engineering'
+status: Live at beyond-light-vr.vercel.app
+facts:
+  - label: Phases
+    value: '9, from infrared to ultraviolet'
+  - label: Reading window
+    value: 50 seconds
+brief:
+  problem: 'My MA installation was a dark room where UV-reactive quotes only appeared once the light crossed into ultraviolet. A screen cannot emit ultraviolet, so the browser version had to make colour and shaders feel like light and ink, and a web page full of tabs and slow readers kept threatening to take the reading away.'
+  decisions:
+    - 'The whole journey is one array of phases, interpolated with an ease in and out, so the quotes fade in during the crossing into ultraviolet.'
+    - 'The walls are painted directly with a vignette and noise shader, and the quotes use three smoothstep layers to look like fluorescent ink.'
+    - 'Every timer runs on a virtual clock that only moves while the room is playing and visible, so a hidden tab can never skip the reading window.'
+  shipped: 'A WebXR room that moves through nine phases of the spectrum, reveals four quotes in ultraviolet, holds them for a reading window and then dissolves into white. It works with a mouse, a finger, the keyboard or a headset.'
+started: Nov 2025
 ---
 
 ## What it is
