@@ -23,8 +23,12 @@ export const Experience = () => (
         <li key={`${r.org}-${r.from}`} className="experience-row">
           <span className="experience-when">
             <span>{r.from}</span>
-            <span>to</span>
-            <span>{r.to}</span>
+            {r.to !== r.from && (
+              <>
+                <span>to</span>
+                <span>{r.to}</span>
+              </>
+            )}
           </span>
           <span className="experience-main">
             <span className="experience-role">{r.role}</span>

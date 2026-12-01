@@ -1,8 +1,17 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { getImagePath } from "../../../common/utils/image-path";
 
 const LABS_URL = "https://labs.sammii.dev";
+
+/** A taste of Labs: one study each from maths, physics, sound and motion. */
+const PREVIEWS = [
+  { id: "celestial-map", title: "Celestial Map", line: "The sky from 1600 to 2400 as a globe you can turn, drawn with D3." },
+  { id: "balloon-bonanza", title: "Balloon Bonanza", line: "Two bodies and three constraints per balloon, so every knot wobbles." },
+  { id: "spectra", title: "Spectra", line: "Your microphone split into three bands that warp a noise field." },
+  { id: "kinetic", title: "Kinetic", line: "Twenty-five motion studies in springs, drag, morphing and scroll." },
+] as const;
 
 /**
  * The boundary between the curated site and Labs (Phase 2F).
@@ -78,6 +87,19 @@ export const LabsPortal = () => {
         Labs
       </h2>
       <p className="labs-line">Interactive experiments, visual explanations and research notes.</p>
+      <ul className="labs-previews" aria-label="From Labs">
+        {PREVIEWS.map((p) => (
+          <li key={p.id}>
+            <a className="labs-preview" href={`/projects/${p.id}/`}>
+              <span className="labs-preview-frame">
+                <img src={getImagePath(p.id)} alt="" width={2000} height={1000} loading="lazy" decoding="async" />
+              </span>
+              <span className="labs-preview-title">{p.title}</span>
+              <span className="labs-preview-line">{p.line}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
       <div ref={boundary} className="labs-boundary" aria-hidden="true">
         <svg viewBox="0 0 1000 160" preserveAspectRatio="none" focusable="false">
           <path ref={path} d="M0 80 Q 500 80 1000 80" />

@@ -162,6 +162,12 @@ describe("getWorkIndex", () => {
     expect(ids).not.toContain("kinetic");
     expect(ids).not.toContain("grove");
   });
+  it("leads each group with its lens line-up", () => {
+    const byGroup = Object.fromEntries(getWorkIndex().map((g) => [g.group, g.projects.map((p) => p.id)]));
+    expect(byGroup.products.slice(0, 3)).toEqual(["lunary", "lattiq", "strata"]);
+    expect(byGroup.tools.slice(0, 3)).toEqual(["prism", "kern", "saer"]);
+    expect(byGroup.ai[0]).toBe("moth");
+  });
 });
 
 describe("getLabsProjects", () => {
