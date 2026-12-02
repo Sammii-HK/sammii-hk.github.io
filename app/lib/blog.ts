@@ -105,6 +105,35 @@ async function githubRaw(slug: string): Promise<string | null> {
   }
 }
 
+// ── banners ──────────────────────────────────────────────────────────────────
+// A post's banner is a picture of the real work (its chart, page or code), at
+// content/blog/banners/<slug>.png on GitHub: a content-only commit, no build.
+// When it exists it is the post's share image and its image in the feed, so
+// readers like Hacker Noon show the work instead of picking something at random.
+export function bannerUrl(slug: string): string {
+  return `https://raw.githubusercontent.com/${REPO}/${BRANCH}/content/blog/banners/${slug}.png`;
+}
+
+export async function getBanner(slug: string): Promise<ArrayBuffer | null> {
+  if (!/^[a-z0-9-]+$/.test(slug)) return null;
+  try {
+    const res = await fetch(bannerUrl(slug), { headers: GH_HEADERS, next: { revalidate: REVALIDATE, tags: ['blog', `blog:${slug}`] } });
+    return res.ok ? await res.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function hasBanner(slug: string): Promise<boolean> {
+  if (!/^[a-z0-9-]+$/.test(slug)) return false;
+  try {
+    const res = await fetch(bannerUrl(slug), { method: 'HEAD', next: { revalidate: REVALIDATE, tags: ['blog', `blog:${slug}`] } });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 // ── public API ───────────────────────────────────────────────────────────────
 export async function getAllSlugs(): Promise<string[]> {
   const gh = live() ? await githubSlugs() : null;

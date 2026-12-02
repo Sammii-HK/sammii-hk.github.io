@@ -1,5 +1,5 @@
 import { ImageResponse } from 'next/og';
-import { getPostBySlug, getAllSlugs } from '../../lib/blog';
+import { getPostBySlug, getAllSlugs, getBanner } from '../../lib/blog';
 import { getJostFont } from '../../lib/og-font';
 
 export async function generateStaticParams() {
@@ -19,6 +19,11 @@ export async function generateAlt({ params }: Props) {
 
 export default async function Image({ params }: Props) {
   const { slug } = await params;
+  // The real-work banner when the post has one; the title card below otherwise.
+  const banner = await getBanner(slug);
+  if (banner) {
+    return new Response(banner, { headers: { 'Content-Type': 'image/png' } });
+  }
   const post = await getPostBySlug(slug);
 
   const title = post?.title ?? 'Blog post';
