@@ -37,7 +37,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${post.title} · sammii.dev`,
     description: post.description,
-    alternates: { canonical: url },
+    // canonical here replaces the layout's alternates, so the feed link is restated (feed readers find it per post)
+    alternates: { canonical: url, types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'Sammii Kellow: blog' }] } },
     openGraph: {
       title: `${post.title} · sammii.dev`,
       description: post.description,

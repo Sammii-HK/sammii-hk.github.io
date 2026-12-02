@@ -30,6 +30,10 @@ export const ArticleJsonLd = ({ title, description, date, url, tags }: Props) =>
     headline: title,
     description,
     datePublished: date,
+    dateModified: date,
+    inLanguage: 'en-GB',
+    // the post's share image: its real-work banner when it has one, else the title card
+    image: `${url.replace(/\/$/, '')}/opengraph-image`,
     url,
     author: AUTHOR,
     publisher: AUTHOR,
