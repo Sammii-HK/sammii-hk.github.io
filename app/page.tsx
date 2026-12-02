@@ -33,7 +33,11 @@ const personSchema = {
     'https://github.com/sammii-hk',
     'https://x.com/technicalyblond',
     'https://www.linkedin.com/in/sammii',
+    'https://dev.to/technicalyblond',
+    'https://hashnode.com/@sammii',
+    'https://labs.sammii.dev',
   ],
+  knowsAbout: ['Design engineering', 'AI agents', 'Model Context Protocol', 'Design systems', 'Typography', 'Creative coding'],
 };
 
 const websiteSchema = {

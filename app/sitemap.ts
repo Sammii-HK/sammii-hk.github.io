@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getAllPosts } from './lib/blog';
 import { getAllCaseStudySlugs } from './lib/case-studies';
+import { hubTags } from './lib/related';
 
 export const revalidate = 600;
 
@@ -15,6 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/speaking/`, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${site}/links/`, changeFrequency: 'monthly', priority: 0.4 },
     ...posts.map((p) => ({ url: `${site}/blog/${p.slug}/`, lastModified: new Date(p.date), changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...hubTags(posts).map((t) => ({ url: `${site}/blog/tags/${t.slug}/`, changeFrequency: 'weekly' as const, priority: 0.6 })),
     ...getAllCaseStudySlugs().map((s) => ({ url: `${site}/projects/${s}/`, changeFrequency: 'monthly' as const, priority: 0.8 })),
   ];
 }

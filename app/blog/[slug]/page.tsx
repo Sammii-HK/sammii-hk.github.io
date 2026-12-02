@@ -2,7 +2,9 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { MDXRemote } from 'next-mdx-remote/rsc';
 import rehypePrettyCode from 'rehype-pretty-code';
-import { getAllSlugs, getPostBySlug } from '../../lib/blog';
+import Link from 'next/link';
+import { getAllSlugs, getPostBySlug, getAllPosts } from '../../lib/blog';
+import { relatedPosts, hubTags, tagSlug } from '../../lib/related';
 import { InteractiveExploration } from '../../src/components/blog/InteractiveExploration';
 
 export const revalidate = 600;
@@ -64,6 +66,9 @@ export default async function BlogPost({ params }: Props) {
   if (isFuture) notFound();
 
   const url = `https://sammii.dev/blog/${slug}/`;
+  const all = await getAllPosts();
+  const related = relatedPosts(post, all);
+  const hubs = new Set(hubTags(all).map((t) => t.slug));
 
   return (
     <SiteShell current="blog" breadcrumbs={[{label:"Home",href:"/"},{label:"Writing",href:"/blog/"},{label:post.title}]}><main id="main" className="max-w-2xl mx-auto px-6 py-12">
@@ -89,20 +94,44 @@ export default async function BlogPost({ params }: Props) {
         )}
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <span className="text-xs text-neutral-500">{post.readingTime}</span>
-          {post.tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-xs px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
-            >
-              {tag}
-            </span>
-          ))}
+          {post.tags.map((tag) =>
+            hubs.has(tagSlug(tag)) ? (
+              <Link
+                key={tag}
+                href={`/blog/tags/${tagSlug(tag)}/`}
+                className="text-xs px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:underline"
+              >
+                {tag}
+              </Link>
+            ) : (
+              <span
+                key={tag}
+                className="text-xs px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300"
+              >
+                {tag}
+              </span>
+            ),
+          )}
         </div>
       </header>
 
       <article className="prose dark:prose-invert prose-neutral max-w-none">
         <MDXRemote source={post.content} options={mdxOptions} components={{ InteractiveExploration }} />
       </article>
+
+      {related.length > 0 && (
+        <nav aria-labelledby="keep-reading" className="mt-16 border-t border-neutral-200 dark:border-neutral-800 pt-8">
+          <h2 id="keep-reading" className="text-lg font-semibold">Keep reading</h2>
+          <ul className="mt-4 space-y-4">
+            {related.map((p) => (
+              <li key={p.slug}>
+                <Link href={`/blog/${p.slug}/`} className="font-medium hover:underline">{p.title}</Link>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1">{p.description}</p>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </main></SiteShell>
   );
 }
