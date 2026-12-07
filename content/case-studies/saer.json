@@ -1,18 +1,18 @@
 {
   "title": "Saer",
-  "description": "Saer reads the design system a codebase already has, creates one for a new project, lets you design screens with it on a responsive canvas, and serves it to coding agents over MCP.",
+  "description": "One design system for people and coding agents: Saer reads it from a codebase or creates it, draws it in a live library, designs screens with it, serves it to agents over MCP and guards pull requests against drift.",
   "techStack": "Python, Node.js, TypeScript, Next.js, tinycss2, OKLab and OKLCH, MCP",
   "role": "Solo: design, engineering and product",
   "started": "Oct 2026",
   "status": "Create and the canvas demo are public; the scanner is in private beta",
   "facts": [
     {
-      "label": "Design canvas",
-      "value": "Public demo, linked screen widths"
+      "label": "The whole loop",
+      "value": "Discover, create, design, guard"
     },
     {
-      "label": "Create exports",
-      "value": "7 formats from one system"
+      "label": "For agents",
+      "value": "23 tools over MCP"
     }
   ],
   "updated": "2026-12-07",
@@ -23,9 +23,14 @@
       "In Create, one built system feeds every output: seven export formats, seven components and a shadcn/ui registry item for each, and `saer-system.json` carries the config with every generated file, so `saer create` writes exactly what the browser produced.",
       "Analysis is local, uses no model and sends nothing about the project; premium access is a signed check of a sign-in and a random nonce. Scans and the MCP server write only `.saer/`, and an agent's check answers UNPARSED or NOT_CHECKED rather than a false CLEAN."
     ],
-    "shipped": "Saer Design, with a public demo at design.saer.app. Saer Create, public at saer.app/create: OKLCH scales, light and dark tokens picked to read at 4.5:1, and seven exports from one system. saer-cli 0.2.0-beta.5, a private beta for macOS on Apple Silicon: `saer scan` covers colour, typography, the other foundations, components and static accessibility checks; `saer mcp` gives Claude Code, Cursor or Codex 23 tools to read the system before a task and check the changed lines after it."
+    "shipped": "Saer Design, with a public demo at design.saer.app. Saer Create, public at saer.app/create: OKLCH scales, light and dark tokens picked to read at 4.5:1, and seven exports from one system. saer-cli 0.2.0-beta.5, a private beta for macOS on Apple Silicon: `saer scan` covers colour, typography, the other foundations, components and static accessibility checks; `saer mcp` gives Claude Code, Cursor or Codex 23 tools to read the system before a task and check the changed lines after it. `saer ci` guards pull requests against the same system."
   },
   "blocks": [
+    {
+      "type": "prose",
+      "heading": "One system, the whole way round",
+      "body": "Saer is one product in connected parts. **Discover** reads the tokens and components a codebase already has. **Create** makes a system for a project that has none. The **Library** draws every component live in your own app. **Design** composes screens from those components on a responsive canvas. **Agents** get the same system over MCP. **Guard** checks what changes against it, on the pull request."
+    },
     {
       "type": "prose",
       "heading": "The system is already in the code",
@@ -173,6 +178,11 @@
       "what": "In benchmark runs, an agent using Saer left a trailing comma inside a JSX expression; the file did not compile and `saer_check_changes` answered CLEAN. After a first fix, a later run left adjacent JSX inside parentheses; `tsc` reported a syntax error, Saer said CLEAN, and the agent quoted CLEAN as its verification.",
       "why": "Nothing separated \"I read this and found nothing\" from \"I could not read this\". The component lexer recovers from broken syntax so a scan can continue, so an unreadable file looked clean, and an agent takes a reassuring word at face value.",
       "fix": "A strict syntax reading, used only by the agent layer, records unterminated strings and templates, unclosed or mismatched JSX, unbalanced brackets and adjacent JSX inside parentheses. Any of these makes the verdict UNPARSED, with line numbers, and a problem already present at HEAD is marked pre-existing. The adjacent-JSX rule raised nothing on 10,232 files across Lunary, dub and shadcn/ui. A related gap closed too: a path outside the analysed packages used to return an empty findings list, which reads as a pass. It is now an explicit NOT_CHECKED, naming the path the agent probably meant."
+    },
+    {
+      "type": "prose",
+      "heading": "Guard: the same check on every pull request",
+      "body": "`saer ci` fails a change that writes a raw value equal to one of your tokens, and flags hand-built UI where the codebase already has the component, on the line, with the import to use. Only the lines a change adds are judged, so old drift never blocks new work. Hand-built UI warns until a team chooses to make it block, an exception needs a written reason, and `saer ci --history` replays recent merged changes so a team can see its own numbers before switching it on."
     },
     {
       "type": "prose",
