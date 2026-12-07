@@ -68,24 +68,24 @@ export const projects: Project[] = [
   {
     id: 'saer',
     title: 'Saer',
-    techStack: 'Python, TypeScript, OKLCH, CSS analysis, MCP',
-    info: 'Design-system creation and codebase analysis. Build colour, type, shape and density in Saer Create, export the system, then inspect implementation drift with a local scanner and evidence-backed guidance for coding agents. Currently in private beta.',
+    techStack: 'Python, TypeScript, React, OKLCH, MCP',
+    info: 'A design system tool for people and coding agents. Create a system in the browser, design screens on a responsive canvas, and read the system a codebase already has so changes can be checked against it. Create and a canvas demo are public; the scanner and local canvas are in private beta.',
     type: 'product',
     home: 'home',
     group: 'tools',
     focus: {
-      design: { rank: 3, tier: 'featured', summary: 'From OKLCH scales and type choices to a system agents can follow: a browser-based creator, code exports and local drift analysis with exact and inferred evidence kept apart.', emphasis: ['design systems', 'OKLCH', 'evidence-backed tooling'] },
-      ai: { tier: 'work' },
-      product: { tier: 'work' },
+      design: { rank: 1, tier: 'featured', summary: 'A design canvas that draws with your app\'s own components, on a system read from the code: edit one screen across linked widths, compare versions, and check what gets built against the tokens.', emphasis: ['design tooling', 'design systems', 'responsive canvas'] },
+      ai: { rank: 2, tier: 'featured', summary: 'Coding agents get the design system over MCP before a task and have their changes checked after. In a 48-run benchmark, one model and AI judges, they rebuilt existing UI by hand 5 times with Saer and 22 without.', emphasis: ['MCP', 'agent tooling', 'evaluation'] },
+      product: { rank: 1, tier: 'supporting', summary: 'One design system shared by a browser creator, a canvas, a command line tool and coding agents. Public tools in front, private beta behind.', emphasis: ['web and CLI', 'private beta'] },
     },
     liveUrl: 'https://saer.app',
     caseStudy: 'saer',
     privateRepo: true,
     highlights: [
-      'Browser-based system creation with light and dark previews',
-      'Exports for CSS, Tailwind, shadcn/ui and design tokens',
+      'Responsive canvas that draws with your own React components, with a public demo',
+      'Browser-based system creation with CSS, Tailwind, shadcn/ui and token exports',
       'Local scanning with exact and inferred findings kept separate',
-      'Evidence-backed guidance for coding agents through MCP',
+      'The design system served to coding agents through MCP',
     ],
   },
   {
@@ -122,7 +122,7 @@ export const projects: Project[] = [
     group: 'tools',
     fragment: 'kern-type',
     focus: {
-      design: { rank: 2, tier: 'featured', summary: 'Browse, pair and tune variable fonts in context, then export a shared type system as CSS, Tailwind or design tokens.', emphasis: ['variable fonts', 'fluid typography', 'design tokens'] },
+      design: { rank: 3, tier: 'featured', summary: 'Browse, pair and tune variable fonts in context, then export a shared type system as CSS, Tailwind or design tokens.', emphasis: ['variable fonts', 'fluid typography', 'design tokens'] },
       ai: { tier: 'work' },
       product: { tier: 'work' },
     },
@@ -144,8 +144,8 @@ export const projects: Project[] = [
     home: 'home',
     group: 'tools',
     focus: {
-      design: { rank: 1, tier: 'featured', summary: 'One interaction contract across three expressions: spring-driven components, shared overlays and X-ray inspection that exposes the engineering while you use it.', emphasis: ['component systems', 'overlay behaviour', 'interaction contracts'] },
-      ai: { rank: 3, tier: 'featured', summary: 'An AI response that is honest about where it is: tool steps as they run, smoothed streaming, stop, retry and citations that only link when a source exists, replayed from recorded local-model runs.', emphasis: ['AI response UI', 'recorded replay', 'state machines'] },
+      design: { rank: 2, tier: 'featured', summary: 'One interaction contract across three expressions: spring-driven components, shared overlays and X-ray inspection that exposes the engineering while you use it.', emphasis: ['component systems', 'overlay behaviour', 'interaction contracts'] },
+      ai: { rank: 1, tier: 'supporting', summary: 'An AI response that is honest about where it is: tool steps as they run, smoothed streaming, stop, retry and citations that only link when a source exists, replayed from recorded local-model runs.', emphasis: ['AI response UI', 'recorded replay', 'state machines'] },
       product: { tier: 'work' },
     },
     liveUrl: 'https://prism.sammii.dev',
@@ -276,7 +276,7 @@ export const projects: Project[] = [
     home: 'work',
     group: 'ai',
     focus: {
-      ai: { rank: 3, tier: 'supporting', summary: 'Model output treated as a contract: every reply is checked against a schema for three distinct directions, code owns the Midjourney syntax, and a Chrome extension places prompts without submitting.', emphasis: ['structured output', 'Zod contracts', 'MV3 extension'] },
+      ai: { rank: 4, tier: 'supporting', summary: 'Model output treated as a contract: every reply is checked against a schema for three distinct directions, code owns the Midjourney syntax, and a Chrome extension places prompts without submitting.', emphasis: ['structured output', 'Zod contracts', 'MV3 extension'] },
     },
     liveUrl: 'https://conjure-two.vercel.app',
     caseStudy: 'conjure',
@@ -315,8 +315,8 @@ export const projects: Project[] = [
     home: 'work',
     group: 'ai',
     focus: {
-      product: { rank: 4, tier: 'supporting', summary: 'A studio with real product edges: jobs owned by the device that made them, a monthly free tier, an operator sign-in and a public feed built for Apple and Spotify.', emphasis: ['device keys', 'quotas', 'RSS'] },
-      ai: { rank: 2, tier: 'supporting', summary: 'A podcast pipeline from text to RSS: a model writes a two-host script, a speech engine voices it with a pronunciation table and natural pauses, and long jobs survive serverless limits.', emphasis: ['script generation', 'text to speech', 'long-running jobs'] },
+      product: { rank: 5, tier: 'supporting', summary: 'A studio with real product edges: jobs owned by the device that made them, a monthly free tier, an operator sign-in and a public feed built for Apple and Spotify.', emphasis: ['device keys', 'quotas', 'RSS'] },
+      ai: { rank: 3, tier: 'supporting', summary: 'A podcast pipeline from text to RSS: a model writes a two-host script, a speech engine voices it with a pronunciation table and natural pauses, and long jobs survive serverless limits.', emphasis: ['script generation', 'text to speech', 'long-running jobs'] },
     },
     liveUrl: 'https://podify-topaz.vercel.app',
     caseStudy: 'podify',
@@ -338,8 +338,8 @@ export const projects: Project[] = [
     group: 'products',
     focus: {
       design: { tier: 'work' },
-      ai: { rank: 1, tier: 'supporting', summary: 'Local models drafting inside each platform\'s character limit and each brand\'s voice, with Postiz and Temporal publishing and an MCP server of 100+ tools.', emphasis: ['local models', 'brand voice', 'MCP'] },
-      product: { rank: 1, tier: 'supporting', summary: 'Turborepo monorepo, Next.js front end, Node BFF, Postiz + Temporal on Hetzner via Docker Compose: a platform, self-hosted and run.', emphasis: ['Turborepo', 'Drizzle', 'Docker Compose'] },
+      ai: { rank: 2, tier: 'supporting', summary: 'Local models drafting inside each platform\'s character limit and each brand\'s voice, with Postiz and Temporal publishing and an MCP server of 100+ tools.', emphasis: ['local models', 'brand voice', 'MCP'] },
+      product: { rank: 2, tier: 'supporting', summary: 'Turborepo monorepo, Next.js front end, Node BFF, Postiz + Temporal on Hetzner via Docker Compose: a platform, self-hosted and run.', emphasis: ['Turborepo', 'Drizzle', 'Docker Compose'] },
     },
     liveUrl: 'https://spellcast.sammii.dev',
     caseStudy: 'spellcast',
@@ -362,7 +362,7 @@ export const projects: Project[] = [
     group: 'ai',
     focus: {
       design: { tier: 'work' },
-      ai: { rank: 2, tier: 'featured', summary: 'A world with possibilities rather than a prescribed ending: beliefs can be wrong, interests become practice, and what Moth builds changes what she can do next.', emphasis: ['emergent behaviour', 'beliefs and learning', 'world-building'] },
+      ai: { rank: 3, tier: 'featured', summary: 'A world with possibilities rather than a prescribed ending: beliefs can be wrong, interests become practice, and what Moth builds changes what she can do next.', emphasis: ['emergent behaviour', 'beliefs and learning', 'world-building'] },
       product: { tier: 'work' },
     },
     liveUrl: 'https://moth.sammii.dev',
@@ -385,7 +385,7 @@ export const projects: Project[] = [
     group: 'ai',
     focus: {
       design: { tier: 'work' },
-      ai: { rank: 5, tier: 'supporting', summary: 'Specialist model-backed jobs and deterministic scripts, coordinated through explicit modes, shared context and checkpoints, shown on a simulated control room.', emphasis: ['agent roster', 'local models', 'multi-stage pipeline'] },
+      ai: { tier: 'work' },
       product: { tier: 'work' },
     },
     liveUrl: 'https://orbit-live.sammii.dev',
@@ -425,7 +425,7 @@ export const projects: Project[] = [
     home: 'work',
     group: 'ai',
     focus: {
-      product: { rank: 3, tier: 'supporting', summary: 'A learning product that teaches before it tests: sandboxed code runs, a real TypeScript studio, spaced review that tells independent work from assisted, and Apple sign-in shared with native.', emphasis: ['spaced review', 'sandboxing', 'Apple sign-in'] },
+      product: { rank: 4, tier: 'supporting', summary: 'A learning product that teaches before it tests: sandboxed code runs, a real TypeScript studio, spaced review that tells independent work from assisted, and Apple sign-in shared with native.', emphasis: ['spaced review', 'sandboxing', 'Apple sign-in'] },
       ai: { tier: 'work' },
     },
     liveUrl: 'https://iprep-five.vercel.app/',
@@ -484,7 +484,7 @@ export const projects: Project[] = [
     group: 'ai',
     focus: {
       design: { tier: 'work' },
-      ai: { rank: 4, tier: 'supporting', summary: 'An npm CLI that scaffolds a typed MCP server with Zod validation and stdio transport from selected examples.', emphasis: ['npm', 'MCP SDK', 'Zod'] },
+      ai: { rank: 5, tier: 'supporting', summary: 'An npm CLI that scaffolds a typed MCP server with Zod validation and stdio transport from selected examples.', emphasis: ['npm', 'MCP SDK', 'Zod'] },
       product: { tier: 'work' },
     },
     liveUrl: 'https://www.npmjs.com/package/init-mcp-server',
@@ -506,7 +506,7 @@ export const projects: Project[] = [
     home: 'work',
     group: 'products',
     focus: {
-      product: { rank: 2, tier: 'supporting', summary: 'A live crystal directory and the web service behind an iOS app: shareable filtered views, camera identification behind a throttle and a daily cap, and photos deleted once they are analysed.', emphasis: ['Next.js', 'Prisma + PostgreSQL', 'iOS API'] },
+      product: { rank: 3, tier: 'supporting', summary: 'A live crystal directory and the web service behind an iOS app: shareable filtered views, camera identification behind a throttle and a daily cap, and photos deleted once they are analysed.', emphasis: ['Next.js', 'Prisma + PostgreSQL', 'iOS API'] },
     },
     liveUrl: 'https://crystalindex.co.uk',
     caseStudy: 'crystal-index',

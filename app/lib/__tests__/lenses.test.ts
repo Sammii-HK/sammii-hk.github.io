@@ -46,16 +46,16 @@ describe("getLensOrder", () => {
       return { featured: o.featured.map((p) => p.id), supporting: o.supporting.map((p) => p.id) };
     };
     expect(ids("design")).toEqual({
-      featured: ["prism", "kern", "saer"],
+      featured: ["saer", "prism", "kern"],
       supporting: ["gamut", "scapestudio", "strata", "lunary"],
     });
     expect(ids("ai")).toEqual({
-      featured: ["lunary", "moth", "prism"],
-      supporting: ["spellcast", "podify", "conjure", "create-mcp-server", "orbit"],
+      featured: ["lunary", "saer", "moth"],
+      supporting: ["prism", "spellcast", "podify", "conjure", "create-mcp-server"],
     });
     expect(ids("product")).toEqual({
       featured: ["lunary", "lattiq", "strata"],
-      supporting: ["spellcast", "crystal-index", "iprep", "podify"],
+      supporting: ["saer", "spellcast", "crystal-index", "iprep", "podify"],
     });
   });
 
@@ -165,7 +165,7 @@ describe("getWorkIndex", () => {
   it("leads each group with its lens line-up", () => {
     const byGroup = Object.fromEntries(getWorkIndex().map((g) => [g.group, g.projects.map((p) => p.id)]));
     expect(byGroup.products.slice(0, 3)).toEqual(["lunary", "lattiq", "strata"]);
-    expect(byGroup.tools.slice(0, 3)).toEqual(["prism", "kern", "saer"]);
+    expect(byGroup.tools.slice(0, 3)).toEqual(["saer", "prism", "kern"]);
     expect(byGroup.ai[0]).toBe("moth");
   });
 });

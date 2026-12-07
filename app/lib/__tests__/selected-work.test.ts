@@ -9,14 +9,14 @@ const ids = (xs: { project: { id: string } }[]) => xs.map((x) => x.project.id);
 describe("Selected Work editorial contract", () => {
   it("renders the approved hierarchy for every lens", () => {
     const d = selectedWorkModel("design");
-    expect(ids(d.chapters)).toEqual(["prism", "kern", "saer"]);
+    expect(ids(d.chapters)).toEqual(["saer", "prism", "kern"]);
     expect(ids(d.references)).toEqual(["gamut", "scapestudio", "strata", "lunary"]);
     const a = selectedWorkModel("ai");
-    expect(ids(a.chapters)).toEqual(["lunary", "moth", "prism"]);
-    expect(ids(a.references)).toEqual(["spellcast", "podify", "conjure", "create-mcp-server", "orbit"]);
+    expect(ids(a.chapters)).toEqual(["lunary", "saer", "moth"]);
+    expect(ids(a.references)).toEqual(["prism", "spellcast", "podify", "conjure", "create-mcp-server"]);
     const p = selectedWorkModel("product");
     expect(ids(p.chapters)).toEqual(["lunary", "lattiq", "strata"]);
-    expect(ids(p.references)).toEqual(["spellcast", "crystal-index", "iprep", "podify"]);
+    expect(ids(p.references)).toEqual(["saer", "spellcast", "crystal-index", "iprep", "podify"]);
   });
 
   it("always has exactly three chapters, numbered 1..3, with the pacing layouts in order", () => {
@@ -32,7 +32,7 @@ describe("Selected Work editorial contract", () => {
   it("the committed lens decides the hierarchy; a preview lens never does", () => {
     // displayLens is what the hero shows; the work section must ignore it.
     expect(displayLens("ai", "design")).toBe("ai");
-    expect(ids(selectedWorkModel("design").chapters)).toEqual(["prism", "kern", "saer"]);
+    expect(ids(selectedWorkModel("design").chapters)).toEqual(["saer", "prism", "kern"]);
     // Simulate "hovering AI while Design is committed": the model is only ever built from committed.
     const committed: Lens = "design";
     const preview: Lens = "ai";

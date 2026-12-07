@@ -58,8 +58,8 @@ export default function Home() {
       <HomeShell>
         <Hero />
         <SelectedWork facts={chapterFacts()} />
-        <LabsPortal />
         <DesignPortal />
+        <LabsPortal />
         <About />
         <Experience />
         <Contact />

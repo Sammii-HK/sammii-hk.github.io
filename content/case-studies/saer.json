@@ -1,21 +1,21 @@
 {
   "title": "Saer",
-  "description": "Saer Create builds a design system in the browser and writes it into a project; the Saer scanner reconstructs the system a codebase already has, keeps exact drift apart from inferred near-matches, and serves it to coding agents over MCP.",
+  "description": "Saer reads the design system a codebase already has, creates one for a new project, lets you design screens with it on a responsive canvas, and serves it to coding agents over MCP.",
   "techStack": "Python, Node.js, TypeScript, Next.js, tinycss2, OKLab and OKLCH, MCP",
   "role": "Solo: design, engineering and product",
   "started": "Oct 2026",
-  "status": "Create is public; the scanner is in private beta",
+  "status": "Create and the canvas demo are public; the scanner is in private beta",
   "facts": [
+    {
+      "label": "Design canvas",
+      "value": "Public demo, linked screen widths"
+    },
     {
       "label": "Create exports",
       "value": "7 formats from one system"
-    },
-    {
-      "label": "Scanner platform",
-      "value": "macOS on Apple Silicon"
     }
   ],
-  "updated": "2026-12-01",
+  "updated": "2026-12-07",
   "brief": {
     "problem": "Most codebases already have a design system, spread across a Tailwind config, CSS custom properties and components, and the code drifts from it one hard-coded value at a time, while coding agents cannot see it at all. A new project has no system to drift from yet. A drift tool is only useful if it never overstates what it knows.",
     "decisions": [
@@ -23,7 +23,7 @@
       "In Create, one built system feeds every output: seven export formats, seven components and a shadcn/ui registry item for each, and `saer-system.json` carries the config with every generated file, so `saer create` writes exactly what the browser produced.",
       "Analysis is local, uses no model and sends nothing about the project; premium access is a signed check of a sign-in and a random nonce. Scans and the MCP server write only `.saer/`, and an agent's check answers UNPARSED or NOT_CHECKED rather than a false CLEAN."
     ],
-    "shipped": "Saer Create, public at saer.app/create: OKLCH scales, light and dark tokens picked to read at 4.5:1, and seven exports from one system. saer-cli 0.2.0-beta.4, a private beta for macOS on Apple Silicon: `saer scan` covers colour, typography, the other foundations, components and static accessibility checks; `saer mcp` gives Claude Code, Cursor or Codex ten tools to read the system before a task and check the changed lines after it."
+    "shipped": "Saer Design, with a public demo at design.saer.app. Saer Create, public at saer.app/create: OKLCH scales, light and dark tokens picked to read at 4.5:1, and seven exports from one system. saer-cli 0.2.0-beta.5, a private beta for macOS on Apple Silicon: `saer scan` covers colour, typography, the other foundations, components and static accessibility checks; `saer mcp` gives Claude Code, Cursor or Codex 23 tools to read the system before a task and check the changed lines after it."
   },
   "blocks": [
     {
@@ -153,8 +153,13 @@
     },
     {
       "type": "prose",
+      "heading": "Designing with the system",
+      "body": "Saer Design is the visual side of the same system. Run `saer canvas` against a local app and one screen is shown at several widths at once: a base edit applies everywhere, and a breakpoint edit applies from that width up. Versions can be compared and restored, and a supported change to a saved design can be prepared as a source patch to review before it touches the code. The [public demo](https://design.saer.app) runs the canvas on a bundled checkout screen; working with your own components needs the private beta."
+    },
+    {
+      "type": "prose",
       "heading": "Giving the system to the agent",
-      "body": "`saer mcp` is a local MCP server over stdio with ten tools, and the workflow is written into its instructions. Call `saer_overview` once. Pass the ticket text to `saer_recommend`, which matches it against the component inventory through an explicit synonym table, with no model. Check a component's props, data and real usages with `saer_component` before reusing it, and turn `#8458d8` or `p-[16px]` into a token with `saer_value`. Then write the change and call `saer_check_changes`, which judges only the lines the agent added or changed since HEAD, or since the branch left `main` when given `base_ref`.\n\nEvery tool has a closed input schema, paths cannot leave the repository root (no `..`, no symlink escape), and every tool is annotated read-only except `saer_rescan`, which writes only `.saer/`. Each call makes a live, signed access check that sends a sign-in and a random nonce, never anything about the project."
+      "body": "`saer mcp` is a local MCP server over stdio with 23 tools, and the workflow is written into its instructions. Call `saer_overview` once. Pass the ticket text to `saer_recommend`, which matches it against the component inventory through an explicit synonym table, with no model. Check a component's props, data and real usages with `saer_component` before reusing it, and turn `#8458d8` or `p-[16px]` into a token with `saer_value`. Then write the change and call `saer_check_changes`, which judges only the lines the agent added or changed since HEAD, or since the branch left `main` when given `base_ref`.\n\nEvery tool has a closed input schema, paths cannot leave the repository root (no `..`, no symlink escape), and every tool is annotated read-only except `saer_rescan`, which writes only `.saer/`. Each call makes a live, signed access check that sends a sign-in and a random nonce, never anything about the project."
     },
     {
       "type": "code",
@@ -216,12 +221,16 @@
     {
       "type": "prose",
       "heading": "Where it stands",
-      "body": "Saer Create is public at saer.app/create and runs entirely in the browser. Its source is on a branch that is being merged into Saer's main line, and the Create sections here are read from that branch. The scanner is in private beta as saer-cli 0.2.0-beta.4, on macOS for Apple Silicon only: a free preview works offline without an account, and full scans, the agent tools and `saer ci` need beta access."
+      "body": "Saer Create is public at saer.app/create and runs entirely in the browser. Its source is on a branch that is being merged into Saer's main line, and the Create sections here are read from that branch. The scanner is in private beta as saer-cli 0.2.0-beta.5, on macOS for Apple Silicon only: a free preview works offline without an account, and full scans, the agent tools and `saer ci` need beta access."
     },
     {
       "type": "links",
       "heading": "Explore the work",
       "items": [
+        {
+          "label": "Try the Saer Design demo",
+          "href": "https://design.saer.app"
+        },
         {
           "label": "Open Saer Create",
           "href": "https://saer.app/create"
