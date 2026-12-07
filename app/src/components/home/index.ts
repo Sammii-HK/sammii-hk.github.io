@@ -5,3 +5,4 @@ export { LabsPortal } from "./LabsPortal";
 export { About } from "./About";
 export { Experience } from "./Experience";
 export { Contact } from "./Contact";
+export { DesignPortal } from "./DesignPortal";

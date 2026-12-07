@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { STUDIO_URL } from "../../../constants";
+import { DESIGN_URL, STUDIO_URL } from "../../../constants";
 import { lensHref } from "../../../lib/lenses";
 import { LENS_NAV_LABEL, LENS_ORDER, LENS_SHORT } from "./lens-copy";
 import { useLens } from "./LensProvider";
@@ -64,6 +64,9 @@ export function LensNav() {
       </div>
       <a href="https://labs.sammii.dev" className="lens-phrase lens-nav-phrase lens-nav-labs">
         Labs
+      </a>
+      <a href={DESIGN_URL} className="lens-phrase lens-nav-phrase lens-nav-hire lens-nav-design">
+        Design
       </a>
       <a href={STUDIO_URL} className="lens-phrase lens-nav-phrase lens-nav-hire">
         Hire me

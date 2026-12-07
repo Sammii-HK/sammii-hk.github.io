@@ -545,6 +545,8 @@ body {
 .site-bar .site-bar-links { margin-left: auto; }
 .site-bar .lens-nav-phrase:hover, .site-bar .lens-nav-phrase:focus-visible { opacity: 1; --u: 1; }
 .lens-short { display: none; }
+/* Below this the homepage bar has no room, and "Design" already names a lens on phones; the Design section carries the link. */
+@media (max-width: 820px) { .lens-nav-design { display: none; } }
 @media (max-width: 640px) {
   .lens-nav { gap: 1rem; padding: 0.7rem 1.25rem; }
   .lens-nav-lenses {
@@ -783,6 +785,7 @@ body {
 .labs-link:hover { text-decoration: underline; text-underline-offset: 0.35em; }
 .labs-link:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 2px; }
 @media (prefers-reduced-motion: reduce) { .labs-boundary { cursor: default; } }
+.design-route { margin-top: 1.5rem; }
 
 /* ── About · Experience · Contact (Phase 2G) ──────────────────────────────
    Same grammar as the rest of the page: eyebrow heading, editorial measure,

@@ -1,4 +1,4 @@
-import { HomeShell, Hero, SelectedWork, LabsPortal, About, Experience, Contact } from "./src/components/home";
+import { HomeShell, Hero, SelectedWork, LabsPortal, DesignPortal, About, Experience, Contact } from "./src/components/home";
 import { projects } from "./common/data/projects";
 import { getCaseStudyBySlug } from "./lib/case-studies";
 
@@ -59,6 +59,7 @@ export default function Home() {
         <Hero />
         <SelectedWork facts={chapterFacts()} />
         <LabsPortal />
+        <DesignPortal />
         <About />
         <Experience />
         <Contact />

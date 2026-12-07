@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { STUDIO_URL } from "../../../constants";
+import { DESIGN_URL, STUDIO_URL } from "../../../constants";
 
 export type SitePage = "work" | "blog" | "speaking" | "labs";
+type BarLink = SitePage | "design";
 
 /**
  * The one navigation bar for every page below the homepage: blog, work, case
@@ -18,11 +19,12 @@ export function SiteBar({ current }: { current?: SitePage }) {
   const [onLabsHost, setOnLabsHost] = useState(false);
   useEffect(() => { setOnLabsHost(window.location.host.startsWith("labs.")); }, []);
   const main = onLabsHost ? "https://sammii.dev" : "";
-  const links: { page: SitePage; label: string; href: string }[] = [
+  const links: { page: BarLink; label: string; href: string }[] = [
     { page: "work", label: "Work", href: `${main}/work/` },
     { page: "blog", label: "Writing", href: `${main}/blog/` },
     { page: "speaking", label: "Speaking", href: `${main}/speaking/` },
     { page: "labs", label: "Labs", href: onLabsHost ? "/" : "/labs/" },
+    { page: "design", label: "Design", href: DESIGN_URL },
   ];
   return (
     <nav className="lens-nav site-bar" aria-label="Site" data-shown="">
