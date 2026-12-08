@@ -1,9 +1,13 @@
-"use client";
-
-import { useState, useEffect, useRef } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowUpRight, Bot, Building2, Code2, Dog, Globe, Mail, MapPin, Moon, Palette } from "lucide-react";
-import { gradientCreator } from "../common/scripts/gradient-creator";
+import { ArrowUpRight, Bot, Building2, Code2, Dog, GraduationCap, Mail, MapPin } from "lucide-react";
+import { EnvironmentProvider } from "../src/components/env/EnvironmentProvider";
+import { EMAIL, LINKEDIN_URL } from "../constants";
+
+export const metadata: Metadata = {
+  title: "Founder story: Sammii Kellow",
+  description: "Why I started Lunar Computing, and what I am building in it: Saer and Lunary.",
+};
 
 const LinkedInIcon = () => (
   <svg data-brand-mark="linkedin" viewBox="0 0 24 24" fill="currentColor" className="w-5 h-5" aria-hidden="true">
@@ -11,341 +15,146 @@ const LinkedInIcon = () => (
   </svg>
 );
 
-const MailIcon = () => <Mail className="w-5 h-5" aria-hidden="true" />;
+const building = [
+  {
+    name: "Lunar Computing",
+    url: "https://lunarcomputing.org",
+    text: "My company, a Delaware C-Corp, making iPhone, web and developer tools. I run it on my own with a team of AI agents.",
+  },
+  {
+    name: "Saer",
+    url: "https://saer.app",
+    text: "One design system for people and coding agents. It reads the tokens and components already in a codebase, or creates a system in the browser, hands it to agents over MCP and guards pull requests against drift. Create and a canvas demo are public; the rest is in private beta.",
+  },
+  {
+    name: "Lunary",
+    url: "https://lunary.app",
+    text: "Astrology built around your own birth chart, with transits, tarot, rituals and AI guidance. It is live and has paying subscribers.",
+  },
+];
+
+const why = [
+  "I started in graphic design and visual communication, then moved into engineering to build the things I was designing. The work I care about sits where design meets code.",
+  "Lunary came first. I had spent years exploring astrology, tarot, psychology and symbolism, and what started as a side project became something much bigger.",
+  "Shipping every part of it myself taught me what a design system has to do when one person, and a team of agents, build every screen. Saer is my answer to that.",
+  "Building all of this has also been part of my own story of rebuilding, resilience and making something meaningful from the ground up.",
+];
+
+const meet = [
+  "Angel investors",
+  "Early-stage founders",
+  "Teams who want their coding agents to respect their design system",
+  "Design engineers and product builders",
+  "Teams hiring senior, staff, founding or contract engineers",
+  "Creators and media",
+];
+
+const facts = [
+  { Icon: MapPin, label: "Based in London" },
+  { Icon: Building2, label: "Founder of Lunar Computing" },
+  { Icon: Code2, label: "Design engineer" },
+  { Icon: GraduationCap, label: "MA Visual Communication" },
+  { Icon: Bot, label: "Building with AI agents" },
+  { Icon: Dog, label: "Managed by two dogs" },
+];
+
+const heading = "text-sm uppercase tracking-[0.12em] text-black/60 dark:text-white/60 mb-4 font-semibold";
+const body = "text-base leading-relaxed text-black/80 dark:text-white/80";
+const card = "rounded-xl border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5";
+const button = `flex items-center justify-center gap-2 py-3.5 px-6 font-medium ${card} hover:bg-black/5 dark:hover:bg-white/10 transition-colors`;
 
 export default function FounderPage() {
-  const [xPc, setXPc] = useState(30);
-  const [yPc, setYPc] = useState(70);
-
-  const targetXPcRef = useRef(30);
-  const targetYPcRef = useRef(70);
-  const currentXPcRef = useRef(30);
-  const currentYPcRef = useRef(70);
-  const animationRef = useRef<number | null>(null);
-
-  const lerp = (current: number, target: number, factor: number): number => {
-    return current + (target - current) * factor;
-  };
-
-  useEffect(() => {
-    const animate = () => {
-      const factor = 0.15;
-
-      currentXPcRef.current = lerp(
-        currentXPcRef.current,
-        targetXPcRef.current,
-        factor
-      );
-      currentYPcRef.current = lerp(
-        currentYPcRef.current,
-        targetYPcRef.current,
-        factor
-      );
-
-      setXPc(currentXPcRef.current);
-      setYPc(currentYPcRef.current);
-
-      animationRef.current = requestAnimationFrame(animate);
-    };
-
-    animationRef.current = requestAnimationFrame(animate);
-
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
-      }
-    };
-  }, []);
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    targetYPcRef.current = (e.clientY / viewportHeight) * 100;
-    targetXPcRef.current = ((e.clientX * 2) / viewportWidth) * 100;
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    if (e.touches.length > 0) {
-      const touch = e.touches[0];
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      targetYPcRef.current = (touch.clientY / viewportHeight) * 100;
-      targetXPcRef.current = ((touch.clientX * 2) / viewportWidth) * 100;
-    }
-  };
-
   return (
-    <main
-      className="min-h-[100dvh] flex flex-col items-center justify-start px-6 py-16 bg-white dark:bg-black text-black dark:text-white transition-colors"
-      onPointerMove={handlePointerMove}
-      onTouchMove={handleTouchMove}
-    >
-      {/* Hero Section */}
-      <div className="w-full max-w-2xl mb-16">
-        {/* Wordmark with gradient */}
-        <div className="mb-8">
-          <h1
-            className="text-5xl md:text-6xl font-bold mb-3"
-            style={{
-              backgroundImage: `linear-gradient(135deg, ${
-                `hsl(${(xPc + yPc) % 360}, 40%, 65%)`
-              }, ${`hsl(${(xPc - yPc + 360) % 360}, 40%, 65%)`})`,
-              backgroundClip: "text",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              transition: "background-image 0.05s ease-out",
-            }}
-          >
-            Sammii Kellow
-          </h1>
-          <h2 className="text-lg md:text-xl font-medium text-black/80 dark:text-white/85 mb-6">
-            {`Founder of Lunary • Building symbolic intelligence tools`}
-          </h2>
-          <p className="text-lg text-black/60 dark:text-white/60 leading-relaxed">
-            {`Building the world's most trusted symbolic intelligence platform through astrology, tarot, and AI.`}
+    <EnvironmentProvider className="min-h-[100dvh] w-full bg-white dark:bg-black text-black dark:text-white">
+      <div aria-hidden="true" className="env-ambient env-ambient-page" />
+      <main className="mx-auto w-full max-w-2xl px-6 py-16 space-y-16">
+        <header>
+          <div aria-hidden="true" className="logo mb-6" />
+          <h1 className="text-5xl md:text-6xl font-bold mb-3">Sammii Kellow</h1>
+          <p className="text-lg md:text-xl font-medium mb-6">Founder of Lunar Computing. Design engineer in London.</p>
+          <p className="text-lg leading-relaxed text-black/70 dark:text-white/70">
+            I build products end to end: the interface, the system underneath it, and the AI that has to be made usable.
           </p>
-        </div>
-      </div>
+        </header>
 
-      {/* Vision Statement */}
-      <div className="w-full max-w-2xl mb-16">
-        <div className="p-6 rounded-xl border-l-2 border-black/30 dark:border-white/30 bg-black/5 dark:bg-white/5">
-          <p className="text-lg md:text-xl font-medium text-black/90 dark:text-white/90 italic">
-            {`"My vision is to create the world's most trusted symbolic intelligence platform."`}
-          </p>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="w-full max-w-2xl space-y-20">
-        {/* What I'm Building */}
         <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            {`What I'm Building`}
-          </h3>
-          <div className="space-y-4">
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              Lunary is a symbolic intelligence platform that combines astrology, tarot, ritual, reflection, and AI into a single experience.
-            </p>
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              The platform helps people better understand themselves through meaningful patterns, personal insight, and self-reflection.
-            </p>
-            <p className="text-base leading-relaxed text-black/60 dark:text-white/70">
-              Today, Lunary includes astrology tools, birth charts, transits, tarot experiences, rituals, AI-powered guidance, subscriptions, content systems, and a growing knowledge base.
-            </p>
-          </div>
-        </section>
-
-        {/* Why I'm Building It */}
-        <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            {`Why I'm Building It`}
-          </h3>
-          <div className="space-y-4">
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`I've always been fascinated by the intersection of technology, creativity, meaning, and personal growth.`}
-            </p>
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`My background spans both design and engineering, but I've also spent years exploring astrology, tarot, psychology, symbolism, and self-development.`}
-            </p>
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`Lunary brings those worlds together. What started as a side project became something much bigger: a mission to build tools that help people feel more connected to themselves and more intentional about their lives.`}
-            </p>
-            <p className="text-base leading-relaxed text-black/60 dark:text-white/70">
-              {`Building Lunary has become part of my own story of rebuilding, resilience, and creating something meaningful from the ground up.`}
-            </p>
-          </div>
-        </section>
-
-        {/* Progress */}
-        <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            Progress So Far
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[
-              "Founder-led and independently built",
-              "Incorporated as a Delaware C-Corp",
-              "Paying subscribers",
-              "Subscription business model",
-              "AI-powered experiences",
-              "Astrology and tarot platform",
-              "Thousands of search-indexed pages",
-              "Growing organic search presence and content distribution",
-              "Automated content engine",
-              "Built using Next.js and Vercel",
-              "Growing creator ecosystem",
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex items-start gap-3 p-3 rounded-lg border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5"
-              >
-                <div className="h-5 w-5 rounded-full bg-black/30 dark:bg-white/30 flex-shrink-0 mt-0.5" />
-                <p className="text-sm text-black/70 dark:text-white/70">{item}</p>
-              </div>
+          <h2 className={heading}>What I am building</h2>
+          <ul className="space-y-3">
+            {building.map(({ name, url, text }) => (
+              <li key={name}>
+                <a href={url} className={`block p-4 ${card} hover:bg-black/5 dark:hover:bg-white/10 transition-colors`}>
+                  <span className="flex items-center justify-between gap-3 text-lg font-semibold">
+                    {name}
+                    <ArrowUpRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </span>
+                  <span className={`block mt-1 ${body}`}>{text}</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* Background */}
         <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            Background
-          </h3>
+          <h2 className={heading}>Why I am building it</h2>
           <div className="space-y-4">
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`I'm a senior frontend and design engineer with over a decade of experience spanning design, user experience, accessibility, frontend engineering, design systems, and developer experience.`}
-            </p>
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`I've worked across both design and software engineering, helping teams build products that are beautiful, accessible, scalable, and user-focused.`}
-            </p>
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`My technical background includes React, Next.js, TypeScript, modern web architecture, design systems, and product development. Today I bring those skills into building Lunary.`}
-            </p>
-          </div>
-        </section>
-
-        {/* Current Focus */}
-        <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            Current Focus
-          </h3>
-          <div className="space-y-2">
-            {[
-              "Growing Lunary",
-              "Product development",
-              "Organic growth and SEO",
-              "Content systems and automation",
-              "Strategic partnerships",
-              "Early-stage fundraising conversations",
-              "Building sustainable founder runway",
-            ].map((item) => (
-              <p key={item} className="text-base text-black/70 dark:text-white/70">
-                &bull; {item}
+            {why.map((line) => (
+              <p key={line} className={body}>
+                {line}
               </p>
             ))}
           </div>
         </section>
 
-        {/* What I'm Looking For */}
         <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            {`What I'm Looking For`}
-          </h3>
-          <p className="text-base leading-relaxed text-black/80 dark:text-white/80 mb-4">
-            {`I'm always happy to connect with:`}
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-6">
-            {[
-              "Angel investors",
-              "Early-stage founders",
-              "Product builders",
-              "Design engineers",
-              "Strategic partners",
-              "Creators",
-              "Media opportunities",
-              "People interested in symbolic intelligence",
-              "People building the future of AI, developer tools, creativity, wellness, and personal growth",
-            ].map((item) => (
-              <p key={item} className="text-base text-black/70 dark:text-white/70">
-                &bull; {item}
-              </p>
-            ))}
-          </div>
-          <p className="text-base text-black/60 dark:text-white/60">
-            {`If any of those sound like you, I'd love to chat.`}
+          <h2 className={heading}>Before this</h2>
+          <p className={body}>
+            Founding design engineer at Garden Computing, where I built the design system and component library from scratch.
+            Before that, front-end and full stack engineering at Bots, ASOS and Rare: Group, and graphic design at SITA.
           </p>
         </section>
 
-        {/* Quick Facts */}
         <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            Quick Facts
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {[
-              { icon: <MapPin size={20} aria-hidden="true" />, label: "Based in the UK" },
-              { icon: <Moon size={20} aria-hidden="true" />, label: "Founder of Lunary" },
-              { icon: <Code2 size={20} aria-hidden="true" />, label: "Senior Frontend & Design Engineer" },
-              { icon: <Building2 size={20} aria-hidden="true" />, label: "Founder of Lunar Computing" },
-              { icon: <Palette size={20} aria-hidden="true" />, label: "Background in design and engineering" },
-              { icon: <Globe size={20} aria-hidden="true" />, label: "Exploring location-independent founder living" },
-              { icon: <Bot size={20} aria-hidden="true" />, label: "Building with AI and automation" },
-              { icon: <Dog size={20} aria-hidden="true" />, label: "Managed by two dogs" },
-            ].map((fact) => (
-              <div
-                key={fact.label}
-                className="flex items-center gap-3 p-3 rounded-lg border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5"
-              >
-                <span className="text-xl">{fact.icon}</span>
-                <p className="text-sm text-black/70 dark:text-white/70">{fact.label}</p>
-              </div>
+          <h2 className={heading}>Who I would like to meet</h2>
+          <ul className="list-disc pl-5 space-y-2">
+            {meet.map((item) => (
+              <li key={item} className={body}>
+                {item}
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
 
-        {/* Building in Public */}
         <section>
-          <h3 className="text-sm uppercase tracking-[0.12em] text-black/45 dark:text-white/45 mb-4 font-semibold">
-            Building in Public
-          </h3>
-          <div className="space-y-4">
-            <p className="text-base leading-relaxed text-black/80 dark:text-white/80">
-              {`I share the journey of building Lunary across engineering, product development, design, growth, fundraising, and founder life.`}
-            </p>
-            <p className="text-base leading-relaxed text-black/60 dark:text-white/70">
-              {`Building a company is rarely a straight line, and I believe some of the most valuable lessons come from sharing the process honestly.`}
-            </p>
-          </div>
+          <h2 className={heading}>Quick facts</h2>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {facts.map(({ Icon, label }) => (
+              <li key={label} className={`flex items-center gap-3 p-3 ${card}`}>
+                <Icon size={20} aria-hidden="true" />
+                <span className="text-sm text-black/80 dark:text-white/80">{label}</span>
+              </li>
+            ))}
+          </ul>
         </section>
 
-        {/* CTAs */}
-        <section className="pt-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <a
-              href="https://lunary.app"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl border border-black/10 dark:border-white/10 bg-black dark:bg-white text-white dark:text-black hover:opacity-90 transition-opacity font-medium"
-            >
-              Visit Lunary
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-            <a
-              href="https://sammii.dev"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors font-medium"
-            >
-              View Portfolio
-              <ArrowUpRight className="w-4 h-4" />
-            </a>
-            <a
-              href="https://linkedin.com/in/sammii"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors font-medium"
-            >
-              LinkedIn
-              <LinkedInIcon />
-            </a>
-            <a
-              href="mailto:hello@sammii.dev"
-              className="flex items-center justify-center gap-2 py-3.5 px-6 rounded-xl border border-black/10 dark:border-white/10 bg-white/50 dark:bg-white/5 hover:bg-black/5 dark:hover:bg-white/10 transition-colors font-medium"
-            >
-              Get in Touch
-              <MailIcon />
-            </a>
-          </div>
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <a href={`mailto:${EMAIL}`} className={button}>
+            Get in touch
+            <Mail className="w-5 h-5" aria-hidden="true" />
+          </a>
+          <a href={LINKEDIN_URL} className={button}>
+            LinkedIn
+            <LinkedInIcon />
+          </a>
+          <a href="/" className={button}>
+            Portfolio
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+          </a>
         </section>
-      </div>
 
-      {/* Footer */}
-      <footer className="mt-20 text-xs text-black/40 dark:text-white/40">
-        <Link href="/" className="hover:text-black dark:hover:text-white transition-colors">
-          sammii.dev
-        </Link>
-      </footer>
-    </main>
+        <footer className="text-center text-xs text-black/60 dark:text-white/60">
+          <Link href="/links/">All links</Link>
+        </footer>
+      </main>
+    </EnvironmentProvider>
   );
 }

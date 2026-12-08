@@ -134,6 +134,10 @@ body {
     radial-gradient(ellipse at var(--env-p4), rgb(var(--env-c4) / 11%), transparent 55%);
 }
 
+/* Long, scrolling pages: the colour runs the full height of the page, not just
+   the first screen. */
+.env-ambient-page { position: absolute; }
+
 .logo {
   /* Logo fill from the environment (was gradientCreator on the Navbar). */
   background:
