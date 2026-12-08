@@ -145,10 +145,10 @@ export default function FounderPage() {
             LinkedIn
             <LinkedInIcon />
           </a>
-          <a href="/" className={button}>
+          <Link href="/" className={button}>
             Portfolio
             <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-          </a>
+          </Link>
         </section>
 
         <footer className="text-center text-xs text-black/60 dark:text-white/60">
