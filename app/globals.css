@@ -990,3 +990,34 @@ body {
 
 @media(max-width:760px) { .labs-library-controls { grid-template-columns:1fr; } }
 .labs-topic-tags span { display:inline-flex; align-items:center; }
+
+/* ── /links: the page behind the QR code ─────────────────────────────────── */
+.links-page { width: 100%; max-width: 30rem; margin: 0 auto; padding: 1.75rem 1.25rem 2.5rem; }
+.links-head { display: grid; justify-items: center; text-align: center; margin-bottom: 1.25rem; }
+.logo.links-logo { width: 112px; height: 40px; min-height: 40px; -webkit-mask-size: 112px; mask-size: 112px; -webkit-mask-position: center; mask-position: center; margin-bottom: 0.75rem; }
+.links-title { margin: 0; font-weight: 600; font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.015em; }
+.links-intro { margin: 0.4rem 0 0; font-weight: 500; font-size: 1.0625rem; line-height: 1.35; text-wrap: balance; }
+.links-status { margin: 0.4rem 0 0; font-family: var(--font-inter), system-ui, sans-serif; font-size: 0.875rem; line-height: 1.45; text-wrap: balance; color: color-mix(in oklab, currentColor 72%, transparent); }
+
+.links-contact { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.links-contact a { display: grid; justify-items: center; gap: 0.35rem; padding: 0.75rem 0.25rem; border: 1px solid color-mix(in oklab, currentColor 14%, transparent); border-radius: 0.75rem; font-size: 0.8125rem; font-weight: 500; }
+.links-contact a:hover { border-color: currentColor; }
+
+.links-section { margin-top: 1.75rem; }
+.links-section .section-eyebrow { margin-bottom: 0.5rem; opacity: 0.65; }
+.links-rows { list-style: none; margin: 0; padding: 0; }
+.links-rows li { border-top: 1px solid color-mix(in oklab, currentColor 12%, transparent); }
+.links-rows li:last-child { border-bottom: 1px solid color-mix(in oklab, currentColor 12%, transparent); }
+.links-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 3.5rem; padding: 0.6rem 0.25rem; }
+.links-row-text { display: grid; gap: 0.1rem; min-width: 0; }
+.links-row-name { font-weight: 600; font-size: 1.0625rem; }
+.links-row-line { font-family: var(--font-inter), system-ui, sans-serif; font-size: 0.8125rem; line-height: 1.4; color: color-mix(in oklab, currentColor 68%, transparent); }
+.links-row-arrow { flex-shrink: 0; opacity: 0.5; }
+.links-row:hover .links-row-arrow { opacity: 1; }
+.links-row:hover .links-row-name { text-decoration: underline; text-underline-offset: 0.3em; }
+
+.links-foot { display: grid; justify-items: center; gap: 0.25rem; margin-top: 2rem; font-size: 0.875rem; }
+.links-foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 1.5rem; }
+.links-foot a { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; }
+.links-foot > a { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); }
+.links-page a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }

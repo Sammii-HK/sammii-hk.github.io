@@ -1,18 +1,21 @@
 import type { Metadata } from 'next';
 
+const TITLE = 'Sammii Kellow: links';
+const DESCRIPTION = 'Design engineer in London. Portfolio, design work, products, writing and ways to get in touch.';
+
 export const metadata: Metadata = {
-  title: 'Links · sammii.dev',
-  description: 'Find Sammii on GitHub, LinkedIn, X, Bluesky, Instagram and TikTok.',
+  title: TITLE,
+  description: DESCRIPTION,
   openGraph: {
-    title: 'Links · sammii.dev',
-    description: 'Find Sammii on GitHub, LinkedIn, X, Bluesky, Instagram and TikTok.',
+    title: TITLE,
+    description: DESCRIPTION,
     type: 'website',
     url: 'https://sammii.dev/links',
   },
   twitter: {
     card: 'summary',
-    title: 'Links · sammii.dev',
-    description: 'Find Sammii on GitHub, LinkedIn, X, Bluesky, Instagram and TikTok.',
+    title: TITLE,
+    description: DESCRIPTION,
     creator: '@technicalyblond',
   },
 };
