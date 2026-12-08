@@ -125,7 +125,7 @@ function LinksView({ personal }: { personal: boolean }) {
           <div className="logo links-logo" aria-hidden="true" />
           <h1 className="links-title">Sammii Kellow</h1>
           <p className="links-intro">Design engineer in London. Founder of Lunar Computing.</p>
-          <p className="links-status">Open to senior, staff, founding and contract roles, London or remote.</p>
+          <p className="links-status">Open to senior, staff, founding and contract roles in London, remote or abroad.</p>
         </header>
 
         <nav aria-label="Get in touch">
