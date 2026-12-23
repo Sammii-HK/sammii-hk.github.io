@@ -44,5 +44,6 @@
       "handle": "filesystem"
     }
   ],
+  "crons": [{ "path": "/api/blog-refresh/", "schedule": "*/10 * * * *" }],
   "ignoreCommand": "bash scripts/vercel-ignore-build.sh"
 }

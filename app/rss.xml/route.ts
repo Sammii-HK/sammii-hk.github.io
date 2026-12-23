@@ -1,10 +1,10 @@
 // Preserve the public read-only route caching used before Next 15.
 export const dynamic = 'force-static';
 
-import { getAllPostsFull, REVALIDATE, bannerUrl, hasBanner } from '../lib/blog';
+import { getAllPostsFull, bannerUrl, getBannerSlugs } from '../lib/blog';
 import { markdownToHtml } from '../lib/markdown-html';
 
-export const revalidate = 600;
+export const revalidate = 86400; // REVALIDATE in app/lib/blog.ts
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -18,7 +18,7 @@ export async function GET() {
   const bodies = await Promise.all(posts.map((p) => markdownToHtml(p.content)));
   // Each post's real-work banner leads its item (media tag, enclosure and first image in the article), so a reader
   // that picks one image per story picks the banner.
-  const banners = await Promise.all(posts.map((p) => hasBanner(p.slug)));
+  const banners = await getBannerSlugs().then((slugs) => posts.map((p) => slugs.has(p.slug)));
   // CDATA cannot contain its own terminator
   const cdata = (html: string) => `<![CDATA[${html.replace(/]]>/g, ']]]]><![CDATA[>')}]]>`;
   const site = 'https://sammii.dev';
@@ -51,5 +51,5 @@ ${items}
   </channel>
 </rss>
 `;
-  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'Cache-Control': `public, s-maxage=${REVALIDATE}, stale-while-revalidate=86400` } });
+  return new Response(xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8' } });
 }

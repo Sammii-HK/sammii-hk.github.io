@@ -3,7 +3,7 @@ import { getAllPosts } from './lib/blog';
 import { getAllCaseStudySlugs } from './lib/case-studies';
 import { hubTags } from './lib/related';
 
-export const revalidate = 600;
+export const revalidate = 86400; // REVALIDATE in app/lib/blog.ts
 
 /** Every public page, so search engines and AI crawlers find the writing and the work without following links. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

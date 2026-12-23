@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { getAllPosts } from '../lib/blog';
 
-export const revalidate = 600;
+export const revalidate = 86400; // REVALIDATE in app/lib/blog.ts
 import { SiteShell } from '../src/components/site/SiteShell';
 
 export const metadata: Metadata = {

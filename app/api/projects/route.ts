@@ -5,9 +5,9 @@ import { NextResponse } from 'next/server';
 import { projects } from '../../common/data/projects';
 import { getAllCaseStudySlugs, getCaseStudyBySlug } from '../../lib/case-studies';
 import { CHARTS, chartHref } from '../../labs/charts/registry';
-import { getAllPosts, REVALIDATE } from '../../lib/blog';
+import { getAllPosts } from '../../lib/blog';
 
-export const revalidate = 600;
+export const revalidate = 86400; // REVALIDATE in app/lib/blog.ts
 
 /**
  * GET /api/projects: everything a writer (or a GPT) needs to know about the
@@ -45,6 +45,5 @@ export async function GET() {
       posts,
       generatedAt: new Date().toISOString(),
     },
-    { headers: { 'Cache-Control': `public, s-maxage=${REVALIDATE}, stale-while-revalidate=86400` } },
   );
 }

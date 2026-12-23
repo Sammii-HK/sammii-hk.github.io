@@ -5,7 +5,7 @@ import { getAllPosts } from '../../../lib/blog';
 import { hubTags, tagSlug } from '../../../lib/related';
 import { SiteShell } from '../../../src/components/site/SiteShell';
 
-export const revalidate = 600;
+export const revalidate = 86400; // REVALIDATE in app/lib/blog.ts
 export const dynamicParams = true;
 
 type Props = { params: Promise<{ tag: string }> };

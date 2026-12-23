@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const fixture = vi.hoisted(() => ({ getPost: vi.fn() }));
-vi.mock('../blog', () => ({ getPostBySlug: fixture.getPost, REVALIDATE: 600 }));
+vi.mock('../blog', () => ({ getPostBySlug: fixture.getPost }));
 import { GET } from '../../api/blog/[slug]/route';
 
 beforeEach(() => fixture.getPost.mockReset());

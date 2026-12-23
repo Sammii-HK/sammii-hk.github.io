@@ -7,7 +7,7 @@ import { getAllSlugs, getPostBySlug, getAllPosts } from '../../lib/blog';
 import { relatedPosts, hubTags, tagSlug } from '../../lib/related';
 import { InteractiveExploration } from '../../src/components/blog/InteractiveExploration';
 
-export const revalidate = 600;
+export const revalidate = 86400; // REVALIDATE in app/lib/blog.ts
 export const dynamicParams = true;
 import { SiteShell } from '../../src/components/site/SiteShell';
 import { ArticleJsonLd } from '../../src/components/ArticleJsonLd';
