@@ -66,4 +66,4 @@ The Storybook checks are built and come with Saer's next release. The Figma plug
 - Treat stale documentation as a warning, not a failure.
 - Any tool that writes into a design file should show its plan, keep what it is not sure about, and undo itself on failure.
 
-If your team keeps a component library in Storybook or Figma alongside coding agents, I would like to hear where your three places disagree. Saer is in private beta at saer.app.
+If your team keeps a component library in Storybook or Figma alongside coding agents, I would like to hear where your three places disagree. [Saer](https://saer.app) is a free design system linter. Run `npx saer-cli@latest scan` in your project, with no account.

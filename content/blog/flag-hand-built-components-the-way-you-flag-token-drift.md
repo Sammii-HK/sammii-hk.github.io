@@ -74,4 +74,4 @@ Publishing them is also the honest version of the claim. Two kinds of false posi
 - Treat could not check as its own result, never as a pass.
 - Run the check on a real branch before asking anyone else to, and publish what it got wrong.
 
-A `saer ci` check is already in the private beta at saer.app. The version described here, with the ratchet, written exceptions and the two levels, comes with the next release.
+[Saer](https://saer.app) has a free check for this kind of ratchet: `npx saer-cli@latest check` fails only on the new problems a change brings in, with no account. The full `saer ci` check, which also looks for hand-built components, needs an account and is in early access.

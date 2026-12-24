@@ -71,4 +71,4 @@ An agent writes from what it can see. A person in a hurry does the same. As more
 - Keep values that match nothing apart from values that bypass a token.
 - Describe the pattern, not the team.
 
-The replay is part of Saer, the tool I am building to keep coding agents on the design system a codebase already has. You can request early access at saer.app.
+The replay is part of [Saer](https://saer.app), the design system linter I am building to keep coding agents on the design system a codebase already has. The scan is free: run `npx saer-cli@latest scan`, with no account. The replay needs an account.

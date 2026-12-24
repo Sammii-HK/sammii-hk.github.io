@@ -72,4 +72,4 @@ The agents in this benchmark could write the UI. What they missed, much more oft
 - Say no difference detected when that is what the test shows.
 - Publish where the tool was wrong, as well as where it helped.
 
-Saer is in private beta, and you can request early access at saer.app. If your team uses coding agents on a React codebase with a component library, I would like to hear what yours rebuild.
+[Saer](https://saer.app) is a free design system linter. Run `npx saer-cli@latest scan` in your project, with no account. The agent tools tested here need an account and are in early access. If your team uses coding agents on a React codebase with a component library, I would like to hear what yours rebuild.

@@ -17,7 +17,7 @@ Coding agents make this faster. An agent asked for a button may find the declare
 
 Most projects have two design systems: the one that is declared, in config and custom properties, and the one that is in use. The useful question is not whether the code follows the declared system. It is what the system actually is, and where the two disagree.
 
-Saer is a CLI I built to answer that. It scans an existing frontend codebase and infers the design system that actually exists. The private beta reads colour, type, spacing and the other foundations, and the components themselves: it takes the Tailwind config, CSS custom properties, the React components and how they are used, and reconciles them into one model of the system.
+[Saer](https://saer.app) is a CLI I built to answer that. It scans an existing frontend codebase and infers the design system that actually exists. The full scan reads colour, type, spacing and the other foundations, and the components themselves: it takes the Tailwind config, CSS custom properties, the React components and how they are used, and reconciles them into one model of the system.
 
 ## What it reports
 
@@ -57,4 +57,4 @@ The rule that matters most is that the server can never upgrade a state. Unknown
 - Treat a clean report on no evidence as a failure, not a pass.
 - Give agents the system read-only, with the uncertainty attached.
 
-Saer is in private beta. You can try the free colour scan or request early access at saer.app.
+Saer is a free design system linter. Run `npx saer-cli@latest scan` in your project, with no account. The full scan described here needs a sign-in. More at [saer.app](https://saer.app).
